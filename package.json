@@ -1,0 +1,35 @@
+{
+  "name": "sakuga-type",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Anime-style typing effects for every text field.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/vscode",
+    "zip": "node scripts/build.mjs --zip",
+    "firefox": "npx web-ext run -s dist/firefox",
+    "lint:firefox": "npx web-ext lint -s dist/firefox",
+    "icons": "node scripts/make-icons.mjs",
+    "build:vscode": "node scripts/build-vscode.mjs",
+    "watch:vscode": "node scripts/build-vscode.mjs --watch",
+    "package:vscode": "npm run build:vscode && cd vscode && vsce package",
+    "test": "npm run typecheck && npm run build && npm run build:vscode",
+    "zip:source": "node scripts/zip-source.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/chrome": "^0.0.300",
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.146.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luckyabdillah/sakuga-type.git"
+  }
+}

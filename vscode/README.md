@@ -1,0 +1,23 @@
+# Sakuga Type
+
+Anime-style typing effects in your editor: dust, sparkles, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. `Enter` gets a burst and a ドン.
+
+Everything is thrown *up and away* from the line you are typing, so your code stays readable.
+
+## Settings
+
+| Setting | Default | |
+|---|---|---|
+| `sakugaType.enabled` | `true` | Turn effects on or off. Also the status bar item (✨ Sakuga) and the command **Sakuga Type: Toggle Effects**. |
+| `sakugaType.words` | `true` | Show the Japanese words. Off = only dust and sparkles. |
+
+Effects are skipped when `workbench.reduceMotion` is `on`. Nothing you type is stored or sent anywhere.
+
+## Notes
+
+- Effects are small animated images attached to the caret position. VS Code does not let extensions draw over the editor, so this is as close as the extension API allows. Wrapped lines, very large fonts, or unusual themes can shift them a little.
+- Pastes, formatting, undo/redo and multi-cursor edits do not trigger effects.
+
+## Credits
+
+Inspired by [sakuga-vfx](https://github.com/finktheartist/sakuga-vfx) by Justin Finkelman (MIT). The effect shapes and the lettering come from that project; see `THIRD_PARTY_NOTICES.md`. This extension is not affiliated with or endorsed by it.

@@ -1,0 +1,58 @@
+{
+  "name": "sakuga-type",
+  "displayName": "Sakuga Type",
+  "description": "Anime-style typing effects: dust, sparkles and Japanese sound-effect lettering while you type.",
+  "version": "0.1.0",
+  "publisher": "luckyabdillah",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "anime",
+    "typing",
+    "effects",
+    "sakuga",
+    "fun"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "sakugaType.toggle",
+        "title": "Sakuga Type: Toggle Effects"
+      }
+    ],
+    "configuration": {
+      "title": "Sakuga Type",
+      "properties": {
+        "sakugaType.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show effects while typing."
+        },
+        "sakugaType.words": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Japanese sound-effect words (ポン, ドン, ...) now and then. Turn off to keep only dust and sparkles."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luckyabdillah/sakuga-type.git"
+  },
+  "bugs": {
+    "url": "https://github.com/luckyabdillah/sakuga-type/issues"
+  },
+  "homepage": "https://github.com/luckyabdillah/sakuga-type#readme"
+}

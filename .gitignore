@@ -1,0 +1,8 @@
+node_modules
+dist
+vscode/dist
+vscode/icon.png
+vscode/THIRD_PARTY_NOTICES.md
+vscode/LICENSE
+*.zip
+*.vsix

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sakuga Type: fixtures</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; opacity: .6; margin: 28px 0 6px; }
+    input, textarea, [contenteditable] { font: inherit; padding: 10px 12px; border: 2px solid #8580b0; border-radius: 8px; box-sizing: border-box; }
+    input, textarea { width: 100%; }
+    [contenteditable] { min-height: 70px; }
+    .scrolled { height: 110px; overflow: auto; border: 1px dashed #aaa; padding: 8px; }
+  </style>
+</head>
+<body>
+  <p>Load the built extension, or open this page with the demo script below, then type in each field.</p>
+
+  <h2>input[type=text]</h2><input placeholder="text">
+  <h2>input[type=email] (no selectionStart)</h2><input type="email" placeholder="email">
+  <h2>input[type=password] (must NOT animate)</h2><input type="password" placeholder="password">
+  <h2>textarea (wrapping, scroll)</h2><textarea rows="4" placeholder="type a long line here to wrap"></textarea>
+  <h2>contenteditable</h2><div contenteditable="true">Click and type here</div>
+  <h2>inside a scrolled container</h2>
+  <div class="scrolled"><div style="height:60px"></div><input placeholder="scroll me, then type"><div style="height:200px"></div></div>
+  <h2>shadow DOM</h2><div id="shadow"></div>
+  <h2>iframe: srcdoc</h2><iframe style="width:100%;height:120px;border:1px solid #ccc" srcdoc="<input style='width:90%;font:16px sans-serif;padding:8px' placeholder='in srcdoc iframe'>"></iframe>
+  <h2>iframe: real file (iframe-child.html)</h2><iframe style="width:100%;height:120px;border:1px solid #ccc" src="iframe-child.html"></iframe>
+  <h2>iframe: about:blank filled by script</h2><iframe id="blank" style="width:100%;height:120px;border:1px solid #ccc"></iframe>
+  <h2>disabled / readonly (must NOT animate)</h2><input disabled value="disabled"> <input readonly value="readonly">
+
+  <script>
+    const h = document.getElementById('shadow');
+    h.attachShadow({ mode: 'open' }).innerHTML = '<input style="width:100%;font:16px sans-serif;padding:10px" placeholder="in shadow root">';
+  </script>
+  <script>
+    const d = document.getElementById('blank').contentDocument;
+    d.body.innerHTML = '<input style="width:90%;font:16px sans-serif;padding:8px" placeholder="in about:blank iframe">';
+  </script>
+  <!-- This page deliberately loads NOTHING: effects here must come from the installed extension.
+       (Loading dist/chrome/content.js with a script tag would only ever cover the top frame and hide injection bugs.) -->
+</body>
+</html>

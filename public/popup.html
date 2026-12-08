@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sakuga Type</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; padding: 14px 16px; width: 240px; font: 14px/1.4 system-ui, sans-serif; }
+    h1 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+    label { display: flex; align-items: center; gap: 10px; padding: 7px 0; cursor: pointer; }
+    label small { display: block; opacity: .6; font-size: 12px; }
+    input { width: 16px; height: 16px; accent-color: #ff5fa8; }
+    body.off h1 { opacity: .55; }
+    .credit { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); font-size: 12px; opacity: .65; }
+    .credit a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Sakuga Type</h1>
+  <label><input type="checkbox" id="all"><span>Enabled</span></label>
+  <label id="site-row"><input type="checkbox" id="site"><span>On this site<small id="host"></small></span></label>
+  <p class="credit">Inspired by <a href="https://github.com/finktheartist/sakuga-vfx" target="_blank" rel="noopener">sakuga-vfx</a></p>
+  <script src="popup.js"></script>
+</body>
+</html>
