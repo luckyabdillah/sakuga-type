@@ -2,8 +2,8 @@
 
 import { Engine } from '../core/engine';
 import { createFx } from '../core/fx';
-import { sakugaRecipes, type KeyKind } from '../core/presets';
-import { caretOf, resolveField } from './target';
+import { sakugaRecipes } from '../core/presets';
+import { attach } from './attach';
 import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type Settings } from './settings';
 
 (() => {
@@ -12,6 +12,8 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
   if (w.__sakugaType) return;
   w.__sakugaType = true;
 
+  // The Sakuga Type website runs the very same effects itself (its demo). Stay out of its way to avoid doubled effects.
+  if (document.querySelector('meta[name="sakuga-type-site"]')) return;
 
   const engine = new Engine();
   const recipes = sakugaRecipes(createFx(engine));
@@ -25,35 +27,5 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
   loadSettings().then(apply).catch(() => {});
   onSettingsChanged(apply);
 
-  // Capture phase on document: runs before page handlers, and sees events from inside shadow roots via composedPath().
-  document.addEventListener(
-    'input',
-    (e) => {
-      if (!engine.enabled || !e.isTrusted) return; // ignore scripted input events
-      const f = resolveField(e);
-      if (!f) return;
-      const type = (e as InputEvent).inputType ?? '';
-      const kind: KeyKind = type.startsWith('delete') ? 'delete' : type === 'insertParagraph' || type === 'insertLineBreak' ? 'enter' : 'type';
-      // Measure on the next frame: by then the browser has scrolled the caret into view and rich editors have re-rendered,
-      // so the position is where the caret really is (measuring inside the event lags behind in long textareas).
-      requestAnimationFrame(() => {
-        if (!engine.enabled) return;
-        const c = caretOf(f);
-        if (c) recipes.keystroke(c, kind);
-      });
-    },
-    true,
-  );
-
-  document.addEventListener(
-    'focusin',
-    (e) => {
-      if (!engine.enabled) return;
-      const f = resolveField(e);
-      if (!f || f.kind !== 'field') return; // rich editors can be page-sized: no corner ticks there
-      const r = f.el.getBoundingClientRect();
-      recipes.focus(r.right, r.top);
-    },
-    true,
-  );
+  attach(engine, recipes);
 })();
