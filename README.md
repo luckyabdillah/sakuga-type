@@ -8,7 +8,7 @@ One codebase, three targets:
 |---|---|---|
 | Chrome (Manifest V3) | `<input>`, `<textarea>`, `contenteditable`, shadow DOM, iframes | working, not published yet |
 | Firefox | same as Chrome | working, not published yet |
-| VS Code | the code editor | working, not published yet |
+| VS Code | the code editor | **published**: [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type) |
 
 Effects are thrown *up and away* from the line you are typing, so what you just wrote stays readable. They are skipped in password fields and when your system asks for reduced motion. Nothing you type is stored or sent anywhere.
 
@@ -31,6 +31,7 @@ src/web/      browser extension: content script, caret detection, field detectio
 src/vscode/   VS Code extension: SVG sprites, decoration spawner, events and settings
 public/       popup.html and icons (icons are generated, see below)
 scripts/      build scripts (browsers, VS Code), icon generator
+site/         landing page (static; its demo runs the same effect code as the extension)
 test/         manual test pages
 vscode/       the VS Code extension's own package.json, README and build output
 assets/       logo
@@ -57,8 +58,12 @@ Useful scripts:
 | `npm run build:vscode` / `npm run watch:vscode` | Build / watch the VS Code extension |
 | `npm run typecheck` | Type-check both the browser and VS Code code |
 | `npm test` | Typecheck + build everything (a smoke check, see [Testing](#testing)) |
+| `npm run build:site` | Build the landing page into `dist/site` (static files; open `dist/site/index.html` or host the folder) |
+| `npm run zip:source` | Write `dist/sakuga-type-source.zip` (tracked files except `site/`), for Firefox AMO's source requirement |
 | `npm run zip` | Also write `dist/sakuga-type-chrome.zip` and `-firefox.zip` |
 | `npm run package:vscode` | Build and package `vscode/sakuga-type-<version>.vsix` |
+| `npm run og` | Regenerate the 1200×630 social preview image (`assets/store/og-image-1200x630.png`) |
+| `SITE_URL=https://example.com/path/ npm run build:site` | Build the site with an absolute `og:image` URL (crawlers need one; trailing slash required) |
 | `npm run icons` | Regenerate the logo and icon PNGs from `scripts/make-icons.mjs` |
 
 ### Run it locally
@@ -112,7 +117,7 @@ By contributing you agree that your contribution is released under the MIT licen
 - Share the "recipes" (when each effect fires) between browsers and VS Code. Today they are written twice.
 - Automated tests for caret positioning.
 - More effects from sakuga-vfx. Slashes, rings and speed lines are left out on purpose for now: they are too big for typing.
-- Publishing: Chrome Web Store, Firefox Add-ons, VS Code Marketplace and Open VSX.
+- Publishing: VS Code Marketplace is done. Still to do: Firefox Add-ons, Chrome Web Store and Open VSX.
 
 ## Privacy
 

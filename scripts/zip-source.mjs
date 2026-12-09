@@ -8,7 +8,10 @@ import { dirname, join, resolve } from 'node:path';
 import { zipDir } from './zip.mjs';
 
 const root = resolve(import.meta.dirname, '..');
-const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+// the landing page (site/) is not part of the extensions, so reviewers do not need it
+const files = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
+  .split('\0')
+  .filter((f) => f && !f.startsWith('site/'));
 if (!files.length) throw new Error('git ls-files returned nothing: run `git add -A` first');
 
 const stage = mkdtempSync(join(tmpdir(), 'sakuga-src-'));

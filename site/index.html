@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sakuga Type: manga typing effects for VS Code, Chrome and Firefox</title>
+  <meta name="description" content="Manga-style dust, sparkles and Japanese onomatopoeia that float up from your cursor as you type. All visual, no sound. For VS Code, Chrome and Firefox.">
+  <!-- Tells the browser extension this page runs the effects itself, so they are not drawn twice. -->
+  <meta name="sakuga-type-site" content="1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sakuga Type">
+  <meta property="og:description" content="Type like you're in a manga panel. Manga-style typing effects for VS Code, Chrome and Firefox.">
+  <!-- %SITE_URL% is replaced at build time (SITE_URL=https://example.com/path/ npm run build:site). Crawlers need an absolute URL here. -->
+  <meta property="og:image" content="%SITE_URL%og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sakuga Type: manga-style impact star with the Japanese sound-effect words ポン, ドン and カチッ">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <noscript><p class="noscript">The playground needs JavaScript. Everything else works without it.</p></noscript>
+
+  <header class="top">
+    <a class="brand" href="#top"><img src="logo.svg" alt="" width="36" height="36"><span>Sakuga Type</span></a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#privacy">Privacy</a>
+      <a class="gh" href="https://github.com/luckyabdillah/sakuga-type">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>Type like you're in a <span class="mark">manga panel.</span></h1>
+        <p class="lead">Sakuga Type adds manga-style dust, sparkles and the odd ポン! to the text you type, in VS Code, Chrome and Firefox. It is all visual, with no sound, and it stays out of the way of what you are writing.</p>
+        <ul class="cta">
+          <li><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type">Get it for VS Code</a></li>
+          <li><a class="btn ghost" href="#install">Chrome and Firefox</a></li>
+        </ul>
+      </div>
+
+      <div class="playground" id="playground">
+        <div class="pg-art" id="art" aria-hidden="true"></div>
+        <div class="pg-head">
+          <h2 id="pg-title">Playground</h2>
+          <div class="tabs" role="tablist" aria-labelledby="pg-title">
+            <button role="tab" id="tab-input" aria-selected="true" aria-controls="panel-input">Input</button>
+            <button role="tab" id="tab-textarea" aria-selected="false" aria-controls="panel-textarea" tabindex="-1">Textarea</button>
+            <button role="tab" id="tab-rich" aria-selected="false" aria-controls="panel-rich" tabindex="-1">Rich text</button>
+          </div>
+        </div>
+
+        <div class="panels">
+          <div role="tabpanel" id="panel-input" aria-labelledby="tab-input">
+            <input id="try" type="text" placeholder="Type something…" autocomplete="off" spellcheck="false" aria-label="Playground input">
+          </div>
+          <div role="tabpanel" id="panel-textarea" aria-labelledby="tab-textarea" hidden>
+            <textarea id="try2" rows="5" placeholder="Write a few lines. Press Enter for a ドン." spellcheck="false" aria-label="Playground textarea"></textarea>
+          </div>
+          <div role="tabpanel" id="panel-rich" aria-labelledby="tab-rich" hidden>
+            <div id="try3" class="rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Playground rich text" spellcheck="false">Click here and type. This is a <b>contenteditable</b> area, like the editors in Gmail or Notion.</div>
+          </div>
+        </div>
+
+        <div class="controls" role="group" aria-label="Playground options">
+          <label class="check"><input type="checkbox" id="opt-fx" checked> Effects</label>
+          <label class="check"><input type="checkbox" id="opt-words" checked> Words</label>
+          <div class="seg" role="radiogroup" aria-labelledby="freq-label">
+            <span id="freq-label">How often</span>
+            <label><input type="radio" name="freq" value="rare"><span>Rare</span></label>
+            <label><input type="radio" name="freq" value="normal"><span>Normal</span></label>
+            <label><input type="radio" name="freq" value="often" checked><span>Often</span></label>
+          </div>
+        </div>
+        <p class="note">This runs the extension's own effect code. "Normal" is what the real extension does; "Often" just shows off.</p>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2>What it does</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Dust, sparkles, chips</h3>
+          <p>Small, quick effects rise from the line you are typing: puffs of smoke, glints, and crystal chips that fly off and drop away.</p>
+        </article>
+        <article class="card">
+          <h3>Now and then, a word</h3>
+          <p>ポン, ドン, ズザッ, カチッ&hellip; Japanese onomatopoeia, the written sound effects of manga, pop up every so often. Nothing is played: it is all drawn. Press Enter and you get a ドン.</p>
+        </article>
+        <article class="card">
+          <h3>Never in your way</h3>
+          <p>Everything starts above the line and flies up, so the text you just wrote stays readable. Off in password fields, off with reduced motion, and switchable per site.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" class="install">
+      <h2>Where it works</h2>
+      <p class="sub">One codebase, three places. Inputs, textareas, rich-text editors, shadow DOM and iframes in the browser; the code editor in VS Code.</p>
+      <ul class="stores">
+        <li><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type">VS Code <small>available</small></a></li>
+        <!-- Replace each <span class="btn soon"> with <a class="btn" href="…"> when its listing goes live. -->
+        <li><span class="btn soon" aria-disabled="true">Chrome <small>soon</small></span></li>
+        <li><span class="btn soon" aria-disabled="true">Firefox <small>soon</small></span></li>
+      </ul>
+      <p class="sub">In VS Code: open Extensions, search for <b>Sakuga Type</b>, install. The Chrome and Firefox versions are not published yet, but you can build them from source today: see the <a href="https://github.com/luckyabdillah/sakuga-type#getting-started-local-development">README</a>.</p>
+    </section>
+
+    <section id="privacy" class="privacy">
+      <h2>Nothing leaves your device</h2>
+      <p>No network requests, no analytics, no accounts. To place an effect, the extension measures where your cursor is, which means it briefly reads the field in memory. That text is never stored or sent anywhere, and password fields are ignored entirely. <a href="https://github.com/luckyabdillah/sakuga-type/blob/main/PRIVACY.md">Read the privacy policy</a>.</p>
+    </section>
+
+    <section class="credit">
+      <h2>Born from sakuga-vfx</h2>
+      <p>Sakuga Type exists because of <a href="https://github.com/finktheartist/sakuga-vfx">sakuga-vfx</a> by Justin Finkelman, a set of UI components whose controls kick up manga-style effects. Its input, where every key throws a puff of dust from the caret, made us ask what it would be like in <em>every</em> text field. The effect code and lettering are adapted from it under its MIT license. Sakuga Type is an independent project, not affiliated with or endorsed by sakuga-vfx or its author.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>MIT licensed</span>
+    <a href="https://github.com/luckyabdillah/sakuga-type">Source on GitHub</a>
+    <a href="https://github.com/luckyabdillah/sakuga-type/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>
+    <a href="https://github.com/luckyabdillah/sakuga-type/issues">Report a problem</a>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

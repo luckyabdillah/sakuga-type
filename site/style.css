@@ -1,0 +1,203 @@
+/* Sakuga Type site. Look: manga ink. Thick ink outlines, hard offset shadows, flat colour, halftone dots.
+   Fonts are self-hosted (fonts/), so visiting the site sends nothing to a third party. */
+
+/* Dela Gothic One (display) and Zen Maru Gothic (text): SIL Open Font License, see fonts/OFL-*.txt */
+@font-face {
+  font-family: "Dela Gothic One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/zen-maru-gothic-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/zen-maru-gothic-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ink: #1d1a4a;
+  --paper: #f5f3ff;
+  --card: #ffffff;
+  --soft: #b8b3ff;
+  --tile: #8f8df7;
+  --pink: #ff5fa8;
+  --dim: #5b5788;
+  --bw: 3px;
+  --r: 15px;
+  --shadow: 6px 7px 0 var(--soft);
+  /* Japanese text (the katakana words) is not bundled: it uses the system's Japanese font */
+  --jp: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", sans-serif;
+  --display: "Dela Gothic One", var(--jp), system-ui, sans-serif;
+  --text: "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", var(--jp), sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 17px/1.65 var(--text);
+  font-synthesis: none; /* never fake a bold: Dela has one weight, Zen Maru has real 500 and 700 */
+}
+b, strong { font-weight: 700; }
+
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+a:hover { color: var(--pink); }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.18; margin: 0; letter-spacing: 0; }
+h3 { font-family: var(--text); font-weight: 700; line-height: 1.25; margin: 0 0 8px; font-size: 1.15rem; }
+h2 { font-size: clamp(1.55rem, 3vw, 2.05rem); margin-bottom: 14px; }
+p { margin: 0 0 14px; }
+
+main, .top, footer { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+section { padding: 56px 0; }
+.noscript { background: var(--pink); color: var(--ink); padding: 10px 20px; margin: 0; font-weight: 700; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 1.05rem; text-decoration: none; }
+.brand img { display: block; }
+.top nav { display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: 0.95rem; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+.top nav .gh { border: var(--bw) solid var(--ink); border-radius: 999px; padding: 3px 14px; background: var(--card); }
+@media (max-width: 640px) { .top nav a:not(.gh) { display: none; } }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 36px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .playground { margin-top: 36px; } }
+
+h1 { font-size: clamp(2.1rem, 4.8vw, 3.6rem); margin-bottom: 22px; }
+.mark { background: linear-gradient(transparent 60%, var(--soft) 60% 92%, transparent 92%); }
+.lead { font-size: 1.15rem; max-width: 34em; margin-bottom: 26px; }
+
+.cta { list-style: none; display: flex; flex-wrap: wrap; gap: 14px; padding: 0; margin: 0; }
+
+.btn {
+  display: inline-flex; align-items: baseline; gap: 10px;
+  font-family: var(--text); font-weight: 700; font-size: 1.02rem; text-decoration: none;
+  background: var(--pink); color: var(--ink);
+  border: var(--bw) solid var(--ink); border-radius: 12px;
+  box-shadow: 4px 5px 0 var(--ink);
+  padding: 9px 22px;
+}
+a.btn:hover { color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 6px 0 var(--ink); }
+a.btn:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.btn.ghost { background: var(--card); box-shadow: 4px 5px 0 var(--soft); }
+.btn.soon { background: var(--card); box-shadow: 4px 5px 0 var(--soft); cursor: default; }
+.btn small { font-size: 0.72rem; font-weight: 700; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { a.btn:hover, a.btn:active { transform: none; } }
+
+/* playground */
+.playground {
+  position: relative;
+  background: var(--card);
+  border: var(--bw) solid var(--ink);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 20px 22px 6px;
+}
+.pg-art { position: absolute; top: -70px; right: 5px; width: 112px; aspect-ratio: 1; pointer-events: none; z-index: 2; }
+.pg-art svg { position: absolute; display: block; overflow: visible; }
+
+.pg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.pg-head h2 { font-size: 1.25rem; margin: 0; }
+
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: 999px; }
+.tabs button {
+  font: 700 0.88rem var(--text); color: var(--ink);
+  background: transparent; border: 0; border-radius: 999px; padding: 4px 14px; cursor: pointer;
+}
+.tabs button:hover { background: var(--soft); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+.panels > [role="tabpanel"] { margin-bottom: 14px; }
+.panels input, .panels textarea, .rich {
+  width: 100%;
+  display: block;
+  font: 500 17px/1.5 var(--text);
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--bw) solid var(--ink);
+  border-radius: 12px;
+  padding: 12px 14px;
+  outline: none;
+  caret-color: var(--pink);
+}
+.panels textarea { resize: vertical; min-height: 130px; }
+.rich { min-height: 130px; overflow: auto; }
+.panels input:focus, .panels textarea:focus, .rich:focus { box-shadow: 4px 5px 0 var(--pink); }
+.panels input::placeholder, .panels textarea::placeholder { color: var(--dim); }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 10px; margin-top: 8px; font-size: 0.92rem; font-weight: 700; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+/* Checkbox and radio, styled like the buttons: ink outline, hard shadow, pink when on.
+   Native controls ignore border, border-radius, background and box-shadow while `appearance` is auto, so the browser
+   draws its own and a custom style only half applies. `appearance: none` hands the drawing over to CSS. */
+.check input, .seg input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  background: var(--card) center / 100% 100% no-repeat;
+  border: var(--bw) solid var(--ink);
+  border-radius: 7px; /* 12px, as on the buttons, would turn a 22px box into a circle */
+  box-shadow: 2px 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.seg input { border-radius: 50%; }
+.check input:hover, .seg input:hover { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 var(--ink); }
+.check input:active, .seg input:active { transform: translate(1px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.check input:checked {
+  background-color: var(--pink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M5 11.5l4 4 8-9' fill='none' stroke='%231d1a4a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.seg input:checked {
+  background-color: var(--pink);
+  background-image: radial-gradient(circle, var(--ink) 0 3.5px, transparent 4.5px);
+}
+@media (prefers-reduced-motion: reduce) { .check input, .seg input { transition: none; } .check input:hover, .seg input:hover, .check input:active, .seg input:active { transform: none; } }
+
+.check { gap: 10px; }
+.seg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 6px; }
+.seg label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+.note { font-size: 0.84rem; color: var(--dim); margin: 0 0 14px; }
+
+/* features */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 22px; }
+@media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: var(--bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px 22px 10px; }
+.card:nth-child(2) { transform: rotate(0.6deg); }
+.card:nth-child(3) { transform: rotate(-0.5deg); }
+@media (max-width: 820px) { .card:nth-child(n) { transform: none; } }
+
+/* install */
+.sub { max-width: 40em; color: var(--dim); }
+.stores { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; padding: 0; margin: 22px 0 18px; }
+
+/* privacy + credit */
+.privacy, .credit { border-top: var(--bw) solid var(--ink); }
+.privacy p, .credit p { max-width: 46em; }
+
+footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 28px 0 48px; border-top: var(--bw) solid var(--ink); font-size: 0.92rem; color: var(--dim); }
+footer span { font-weight: 700; color: var(--ink); }

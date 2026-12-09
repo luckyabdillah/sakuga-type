@@ -15,16 +15,21 @@
     "build:vscode": "node scripts/build-vscode.mjs",
     "watch:vscode": "node scripts/build-vscode.mjs --watch",
     "package:vscode": "npm run build:vscode && cd vscode && vsce package",
-    "test": "npm run typecheck && npm run build && npm run build:vscode",
-    "zip:source": "node scripts/zip-source.mjs"
+    "test": "npm run typecheck && npm run build && npm run build:vscode && npm run build:site",
+    "zip:source": "node scripts/zip-source.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "og": "node scripts/make-og.mjs"
   },
   "devDependencies": {
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@fontsource/zen-maru-gothic": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "@types/chrome": "^0.0.300",
     "@types/node": "^20.19.43",
     "@types/vscode": "^1.146.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.25.0",
+    "opentype.js": "^2.0.0",
     "typescript": "^5.7.0"
   },
   "license": "MIT",

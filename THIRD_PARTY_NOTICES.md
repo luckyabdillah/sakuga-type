@@ -1,5 +1,14 @@
 # Third-party notices
 
+## Fonts on the website (site/)
+
+The landing page self-hosts two fonts, installed from the `@fontsource` packages and licensed under the SIL Open Font License 1.1 (license texts are copied next to the fonts in the built site, `fonts/OFL-*.txt`):
+
+- **Dela Gothic One**, Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)
+- **Zen Maru Gothic**, Copyright 2021 The Zen Maru Gothic Authors (https://github.com/googlefonts/zen-marugothic)
+
+The fonts are not part of the browser or VS Code extensions.
+
 ## sakuga-vfx
 
 This project is inspired by, and ports parts of, [sakuga-vfx](https://github.com/finktheartist/sakuga-vfx)
