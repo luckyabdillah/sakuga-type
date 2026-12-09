@@ -16,7 +16,7 @@ const base = {
   manifest_version: 3,
   name: 'Sakuga Type',
   version: '0.1.0',
-  description: 'Anime-style typing effects in every text field.',
+  description: 'Manga-style typing effects in every text field.',
   permissions: ['storage', 'activeTab'],
   content_scripts: [
     {

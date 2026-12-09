@@ -1,6 +1,6 @@
 # Sakuga Type
 
-Anime-style typing effects in your editor: dust, sparkles, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. `Enter` gets a burst and a ドン.
+Manga-style typing effects in your editor: dust, sparkles, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. `Enter` gets a burst and a ドン.
 
 Everything is thrown *up and away* from the line you are typing, so your code stays readable.
 

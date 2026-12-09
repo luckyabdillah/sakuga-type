@@ -1,6 +1,6 @@
 # Sakuga Type
 
-Anime-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type.
+Manga-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type.
 
 One codebase, three targets:
 

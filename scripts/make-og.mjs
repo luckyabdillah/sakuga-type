@@ -92,7 +92,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
 
   ${title('Sakuga', left, 282, size)}
   ${title('Type', left, 282 + Math.round(size * 0.98), size)}
-  ${plain(zen7, 'Anime-style typing effects', left, 532, 38)}
+  ${plain(zen7, 'Manga-style typing effects', left, 532, 38)}
   ${plain(zen5, 'for VS Code, Chrome and Firefox', left, 580, 30)}
 
   <g>

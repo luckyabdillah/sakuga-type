@@ -1,7 +1,7 @@
 {
   "name": "sakuga-type",
   "displayName": "Sakuga Type",
-  "description": "Anime-style typing effects: dust, sparkles and Japanese sound-effect lettering while you type.",
+  "description": "Manga-style typing effects: dust, sparkles and Japanese sound-effect lettering while you type.",
   "version": "0.1.0",
   "publisher": "luckyabdillah",
   "license": "MIT",
@@ -14,6 +14,7 @@
     "Other"
   ],
   "keywords": [
+    "manga",
     "anime",
     "typing",
     "effects",
