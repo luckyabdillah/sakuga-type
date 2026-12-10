@@ -49,22 +49,38 @@ npm run build          # browser extension → dist/chrome and dist/firefox
 npm run build:vscode   # VS Code extension → vscode/dist
 ```
 
-Useful scripts:
+Day to day:
 
 | Command | What it does |
 |---|---|
 | `npm run build` | Build Chrome and Firefox (same sources, different manifest) |
 | `npm run watch` | Rebuild the browser extension on change |
 | `npm run build:vscode` / `npm run watch:vscode` | Build / watch the VS Code extension |
-| `npm run typecheck` | Type-check both the browser and VS Code code |
 | `npm test` | Typecheck + build everything (a smoke check, see [Testing](#testing)) |
+
+Releasing (see [Releasing](#releasing)):
+
+| Command | What it does |
+|---|---|
+| `npm run bump -- patch|minor|major|x.y.z` | Raise the version in every file that stores it |
+| `npm run release` | Build every artifact into `release/` with versioned names and checksums |
+
+<details>
+<summary>Other scripts</summary>
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | Type-check both the browser and VS Code code |
 | `npm run build:site` | Build the landing page into `dist/site` (static files; open `dist/site/index.html` or host the folder) |
-| `npm run zip:source` | Write `dist/sakuga-type-source.zip` (tracked files except `site/`), for Firefox AMO's source requirement |
+| `SITE_URL=https://example.com/path/ npm run build:site` | Same, with an absolute `og:image` URL (crawlers need one; trailing slash required) |
 | `npm run zip` | Also write `dist/sakuga-type-chrome.zip` and `-firefox.zip` |
+| `npm run zip:source` | Write `dist/sakuga-type-source.zip` (tracked files except `site/`), for Firefox AMO's source requirement |
 | `npm run package:vscode` | Build and package `vscode/sakuga-type-<version>.vsix` |
+| `npm run lint:firefox` | Lint the Firefox build with `web-ext` |
 | `npm run og` | Regenerate the 1200×630 social preview image (`assets/store/og-image-1200x630.png`) |
-| `SITE_URL=https://example.com/path/ npm run build:site` | Build the site with an absolute `og:image` URL (crawlers need one; trailing slash required) |
 | `npm run icons` | Regenerate the logo and icon PNGs from `scripts/make-icons.mjs` |
+
+</details>
 
 ### Run it locally
 
@@ -110,6 +126,21 @@ Guidelines:
 - Anything adapted from another project needs its license added to `THIRD_PARTY_NOTICES.md`.
 
 By contributing you agree that your contribution is released under the MIT license of this project.
+
+## Releasing
+
+The version is stored in `package.json`, `vscode/package.json` and `package-lock.json`; the browser manifests read it from `package.json` when built. `npm run bump` keeps them in sync, and `npm run release` refuses to run if they disagree.
+
+```bash
+npm run bump -- patch                  # or minor / major / an exact x.y.z
+git commit -am "release: v0.1.2"       # use the version bump printed
+git tag v0.1.2
+git push && git push --tags
+```
+
+Pushing the tag starts `.github/workflows/release.yml`, which runs `npm run release` on a clean checkout and attaches the VS Code `.vsix`, the Chrome and Firefox zips, the source zip and `SHA256SUMS.txt` to a GitHub Release. The workflow fails if the tag and `package.json` do not match.
+
+You can run `npm run release` locally to inspect the files in `release/` first (it needs a clean working tree; `--allow-dirty` skips that for a trial run). Uploading to the Chrome Web Store, Firefox Add-ons and the VS Code Marketplace stays manual. Versions are plain `x.y.z`, because browser manifests do not accept suffixes like `-beta.1`, and a store version cannot be reused once uploaded.
 
 ## Roadmap
 

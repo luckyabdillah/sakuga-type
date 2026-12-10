@@ -7,6 +7,7 @@ import { build, context } from 'esbuild';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { zipDir } from './zip.mjs';
 import { resolve } from 'node:path';
+import { currentVersion } from './version.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const watch = process.argv.includes('--watch');
@@ -15,7 +16,7 @@ const zip = process.argv.includes('--zip');
 const base = {
   manifest_version: 3,
   name: 'Sakuga Type',
-  version: '0.1.0',
+  version: currentVersion(), // single source of truth: package.json (see scripts/version.mjs)
   description: 'Manga-style typing effects in every text field.',
   permissions: ['storage', 'activeTab'],
   content_scripts: [

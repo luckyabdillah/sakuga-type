@@ -18,7 +18,9 @@
     "test": "npm run typecheck && npm run build && npm run build:vscode && npm run build:site",
     "zip:source": "node scripts/zip-source.mjs",
     "build:site": "node scripts/build-site.mjs",
-    "og": "node scripts/make-og.mjs"
+    "og": "node scripts/make-og.mjs",
+    "bump": "node scripts/bump.mjs",
+    "release": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@fontsource/dela-gothic-one": "^5.3.1",

@@ -1,0 +1,43 @@
+# Publishes a GitHub Release when a version tag is pushed.
+#   npm run bump -- patch        (or minor / major / x.y.z)
+#   git commit -am "release: vX.Y.Z" && git tag vX.Y.Z && git push && git push --tags
+# `npm run release` builds everything into release/ and fails if the tag and package.json disagree.
+# This only creates the GitHub Release. Uploading to the Chrome, Firefox and VS Code stores stays manual.
+
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # needed to create the release and attach files
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run release
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release/* \
+            --title "Sakuga Type ${TAG#v}" \
+            --notes-file .github/release-notes.md \
+            --generate-notes \
+            --verify-tag
