@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 /** picked at random while typing */
 const RANDOM = ['don', 'gogo', 'kachi', 'pon', 'shu', 'zuza'];
 /** used by one moment only (see src/core/presets.ts) */
-const MOMENTS = ['bashi', 'kyu', 'doon'];
+const MOMENTS = ['bashi', 'kyu', 'doon', 'katakata', 'dododo'];
 
 const src = process.argv[2];
 if (!src) {

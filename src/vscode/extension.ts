@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { Combo } from '../core/combo';
 import { rnd } from '../core/math';
 import { WORD_RATE_FACTOR, isIntensity, isTheme, isWordRate, type Intensity, type Theme, type WordRate } from '../core/tune';
 import { Spawner, type Placement } from './effects';
@@ -35,8 +36,9 @@ function readConfig(): Config {
 
 /** Same intent as the browser levels (src/core/presets.ts): soft = same look, less of everything. */
 const LEVELS = {
-  normal: { shards: 0.45, kira: 0.5, smallBurst: 0.1, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 58], enterBurst: true },
-  soft: { shards: 0, kira: 0.15, smallBurst: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false },
+  // heat: per combo tier, extra chance of chips and of glints
+  normal: { shards: 0.45, kira: 0.5, smallBurst: 0.1, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 58], enterBurst: true, heat: [0.12, 0.15] },
+  soft: { shards: 0, kira: 0.15, smallBurst: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false, heat: [0, 0.05] },
 } as const;
 
 /** Monaco's line height: 0 = automatic (a ratio of the font size), < 8 = a multiplier, otherwise pixels. */
@@ -81,6 +83,7 @@ export function activate(context: vscode.ExtensionContext): void {
   let sinceWord = 0;
   let nextAt = rnd(9, 15);
   let lastWord = 0;
+  const combo = new Combo(() => cfg.intensity);
 
   // Tallest sprite is ~50px. If the line has less room than that above it (the first lines of the editor),
   // everything is placed below the line and falls instead of rising, so nothing is clipped by the editor's top edge.
@@ -105,6 +108,8 @@ export function activate(context: vscode.ExtensionContext): void {
     const L = lv();
     const gapOk = () => Date.now() - lastWord > minGap();
 
+    if (kind !== 'type') combo.keep(Date.now()); // Enter and deletes keep a run alive without adding to it
+
     if (kind === 'enter') {
       if (L.enterBurst) {
         // `at` is on the NEW line; the burst belongs to the line we just finished typing
@@ -123,7 +128,18 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
 
-    spawner.spawn(editor, at, svg.dust({ down, shards: Math.random() < L.shards, kira: Math.random() < L.kira }), base);
+    const step = combo.hit(Date.now());
+    const heat = step.tier;
+    const chips = Math.random() < L.shards + L.heat[0] * heat;
+    spawner.spawn(editor, at, svg.dust({ down, shards: chips, kira: Math.random() < L.kira + L.heat[1] * heat }), base);
+
+    if (step.milestone) {
+      // combo milestone: カタカタ once the run warms up, ドドド!! with an impact when it is flying
+      if (step.milestone === 'dododo' && L.enterBurst) spawner.spawn(editor, at, svg.burst({ r: 18 }), { ...base, away: 2 });
+      if (cfg.words && Date.now() - lastWord > 600) word(step.milestone, step.milestone === 'katakata' ? 50 : 58, 'hollow');
+      return;
+    }
+
     if (Math.random() < L.smallBurst) spawner.spawn(editor, at, svg.burst({ r: 14 }), { ...base, away: 2 });
 
     if (cfg.words) {

@@ -1,6 +1,6 @@
 # Sakuga Type
 
-Manga-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. In the browser, some moments get their own: pasting (バシッ), cutting (シュッ), holding Backspace (キュッ) and sending a message (ドーン).
+Manga-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. In the browser, some moments get their own: pasting (バシッ), cutting (シュッ), holding Backspace (キュッ) and sending a message (ドーン). Type fast without stopping and it builds a combo: the effects heat up, カタカタ marks the warm-up and ドドド!! the long runs (in VS Code too).
 
 One codebase, three targets:
 

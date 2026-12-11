@@ -1,9 +1,11 @@
 // What happens on a keystroke / on focus. Kept separate from the effects so each platform renderer
 // (canvas for browsers, decorations for VS Code) can reuse the same "recipe".
 
+import { Combo } from './combo';
 import { WORD_NAMES, type Fx, type WordStyle } from './fx';
 import { rnd } from './math';
 import { WORD_RATE_FACTOR, type Intensity, type WordRate } from './tune';
+import { WORDS } from './words';
 
 /** Caret line in viewport coordinates: x of the caret, top and bottom of the line it sits on. */
 export interface Caret {
@@ -47,9 +49,11 @@ const LEVELS: Record<Intensity, {
   enterBurst: boolean;
   /** size of the bigger, one-off moments (paste, cut, skid, send) */
   moment: number;
+  /** per combo tier: extra dust size, extra chance of a glint, extra chance of chips */
+  heat: [number, number, number];
 }> = {
-  normal: { dust: 1, kira: 0.3, shards: 0.25, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 60], enterBurst: true, moment: 1 },
-  soft: { dust: 0.75, kira: 0.1, shards: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false, moment: 0.8 },
+  normal: { dust: 1, kira: 0.3, shards: 0.25, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 60], enterBurst: true, moment: 1, heat: [0.18, 0.15, 0.12] },
+  soft: { dust: 0.75, kira: 0.1, shards: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false, moment: 0.8, heat: [0, 0.05, 0] },
 };
 
 /** Moments are things the user did on purpose, so their word may come sooner after another word than usual. */
@@ -79,13 +83,15 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   let lastWord = 0;
   let lastDelete = 0;
   let deletes = 0;
+  const combo = new Combo(() => opts.intensity ?? 'normal');
 
   const momentWord = (c: Caret, name: string, size: number) => {
     if (opts.words !== false && performance.now() - lastWord > MOMENT_GAP) word(c, name, size, 'hollow', 0.75);
   };
 
   function word(c: Caret, name: string, size: number, style: WordStyle, life: number) {
-    const h = size * 0.56; // lettering is ~520x290
+    const d = WORDS[name];
+    const h = d ? (size * d[1]) / d[0] : size * 0.56; // most words are ~520x290, カタカタ is nearly square
     const x = Math.min(Math.max(c.x + size * 0.45 + 6, size / 2 + 6), innerWidth - size / 2 - 6);
     const above = c.top - h / 2 - 8;
     const y = above > h / 2 + 4 ? above : c.bottom + h / 2 + 8;
@@ -95,9 +101,20 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
     nextAt = rnd(every()[0], every()[1]);
   }
 
+  /** A combo milestone: カタカタ once the run warms up, ドドド!! (with an impact) when it is flying. */
+  function milestone(c: Caret, name: 'katakata' | 'dododo') {
+    const L = lv();
+    if (name === 'dododo' && L.enterBurst) fx.burst(c.x, c.top - 8, { r: 20, spikes: 12, life: 0.32 });
+    else fx.ticks(c.x, c.top - 2, { dir: -Math.PI / 2, n: 3, r: 5, len: 14, fan: 0.5, life: 0.4 });
+    momentWord(c, name, (name === 'katakata' ? 56 : 64) * L.moment);
+  }
+
   return {
     keystroke(c, kind) {
       const L = lv();
+      // Enter, paste and cut are part of the same run of typing: they keep a combo alive without adding to it
+      if (kind === 'enter' || kind === 'paste' || kind === 'cut') combo.keep(performance.now());
+
       if (kind === 'enter') {
         if (L.enterBurst) {
           fx.burst(c.x, c.top - 6, { r: 22, spikes: 11, life: 0.3 });
@@ -124,10 +141,15 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
         return;
       }
 
+      const now = performance.now();
+      if (kind === 'delete') combo.keep(now);
+      const step = kind === 'delete' ? { tier: combo.tier(), milestone: null } : combo.hit(now);
+      const heat = step.tier; // 0, 1 or 2: the faster the run, the hotter the effects
+
       // dust: from the top of the line, rising
-      fx.puff(c.x, c.top - 1, { size: rnd(3.5, 5) * L.dust, n: 2, vy: -26 * L.dust, vx: rnd(-8, 8), life: 0.4 });
+      const dust = L.dust * (1 + L.heat[0] * heat);
+      fx.puff(c.x, c.top - 1, { size: rnd(3.5, 5) * dust, n: 2, vy: -26 * dust, vx: rnd(-8, 8), life: 0.4 });
       if (kind === 'delete') {
-        const now = performance.now();
         deletes = now - lastDelete < REPEAT_MS ? deletes + 1 : 1;
         lastDelete = now;
         if (deletes === SKID_AFTER) {
@@ -139,8 +161,13 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
         return;
       }
 
-      if (Math.random() < L.kira) fx.kira(c.x + rnd(-6, 14), c.top - rnd(10, 20), { r: rnd(5, 8), life: 0.5 });
-      if (Math.random() < L.shards) {
+      if (step.milestone) {
+        milestone(c, step.milestone);
+        return;
+      }
+
+      if (Math.random() < L.kira + L.heat[1] * heat) fx.kira(c.x + rnd(-6, 14), c.top - rnd(10, 20), { r: rnd(5, 8), life: 0.5 });
+      if (Math.random() < L.shards + L.heat[2] * heat) {
         // chips fly up and are gone before they can fall back across the line
         fx.shards(c.x, c.top - 2, { n: 2, speed: 120, size: 2.6, life: 0.3, dir: -Math.PI / 2, arc: 1.2, grav: 700 });
       }
