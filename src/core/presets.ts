@@ -85,8 +85,10 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   let deletes = 0;
   const combo = new Combo(() => opts.intensity ?? 'normal');
 
-  const momentWord = (c: Caret, name: string, size: number) => {
-    if (opts.words !== false && performance.now() - lastWord > MOMENT_GAP) word(c, name, size, 'hollow', 0.75);
+  /** `always`: show it even right after another word (only the Words setting can stop it) */
+  const momentWord = (c: Caret, name: string, size: number, always = false) => {
+    if (opts.words === false) return;
+    if (always || performance.now() - lastWord > MOMENT_GAP) word(c, name, size, 'hollow', 0.75);
   };
 
   function word(c: Caret, name: string, size: number, style: WordStyle, life: number) {
@@ -137,7 +139,7 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
       if (kind === 'cut') {
         // a blade sweeps up through the air above the line (its lowest point stays above the text)
         fx.seamSlash(c.x, c.top - 28, 96 * L.moment, { scale: 0.42 * L.moment, life: 0.24 });
-        momentWord(c, 'shu', 50 * L.moment);
+        momentWord(c, 'shu', 50 * L.moment, true); // a cut always gets its シュッ
         return;
       }
 
