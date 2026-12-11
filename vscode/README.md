@@ -10,6 +10,8 @@ Everything is thrown *up and away* from the line you are typing, so your code st
 |---|---|---|
 | `sakugaType.enabled` | `true` | Turn effects on or off. Also the status bar item (✨ Sakuga) and the command **Sakuga Type: Toggle Effects**. |
 | `sakugaType.words` | `true` | Show the Japanese words. Off = only dust and sparkles. |
+| `sakugaType.intensity` | `normal` | `soft` keeps the look with less of everything: no chips, rare sparkles, fewer and smaller words, no impact star on Enter. |
+| `sakugaType.theme` | `lavender` | `ink` draws the effects in black-and-white manga ink with pink accents. |
 
 Effects are skipped when `workbench.reduceMotion` is `on`. Nothing you type is stored or sent anywhere.
 

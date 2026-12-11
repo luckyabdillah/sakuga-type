@@ -1,8 +1,8 @@
 // Content script: listens for typing anywhere on the page and plays the effects.
 
 import { Engine } from '../core/engine';
-import { createFx } from '../core/fx';
-import { sakugaRecipes } from '../core/presets';
+import { createFx, setTheme } from '../core/fx';
+import { sakugaRecipes, type RecipeOptions } from '../core/presets';
 import { attach } from './attach';
 import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type Settings } from './settings';
 
@@ -16,11 +16,15 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
   if (document.querySelector('meta[name="sakuga-type-site"]')) return;
 
   const engine = new Engine();
-  const recipes = sakugaRecipes(createFx(engine));
+  const opts: RecipeOptions = {};
+  const recipes = sakugaRecipes(createFx(engine), opts);
   const host = settingsHost();
 
   const apply = (s: Settings) => {
     engine.enabled = isActive(s, host);
+    opts.intensity = s.intensity;
+    opts.words = s.words;
+    setTheme(s.theme);
     if (!engine.enabled) engine.clear();
   };
   apply(DEFAULTS);

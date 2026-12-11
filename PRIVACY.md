@@ -13,8 +13,9 @@ To place an animation next to your cursor, the extension measures where the care
 ## What it stores
 
 The browser extension saves your own settings in the browser's local extension storage (`storage.local`):
-- whether effects are on or off, and
-- the websites on which you turned them off.
+- whether effects are on or off,
+- the websites on which you turned them off, and
+- your style choices (strength, look, words).
 
 These stay on your device and are removed when you uninstall the extension. The VS Code extension uses VS Code's own settings (`sakugaType.*`).
 

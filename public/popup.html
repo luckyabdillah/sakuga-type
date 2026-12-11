@@ -127,12 +127,69 @@
     .switch:disabled { opacity: .45; }
     .switch:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
 
+    /* the style card: two segmented choices and two small switches, one card so the popup stays short */
+    .card {
+      margin: 0 0 14px;
+      padding: 4px 14px;
+      background: #fff;
+      border: var(--bw) solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 5px 0 var(--soft);
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 46px;
+      margin: 0;
+      padding: 6px 0;
+      border: 0;
+      border-top: 2px dashed #dcd8ff;
+    }
+    .line:first-child { border-top: 0; }
+    label.line { cursor: pointer; }
+    .line > b, .line legend { font-weight: 700; font-size: 15px; }
+    fieldset.line legend { float: left; padding: 0; } /* a floated legend sits inside the flex row like a span */
+    .line .txt small { white-space: normal; }
+
+    /* segmented control: native radios, so arrow keys and screen readers work as usual */
+    .seg {
+      display: flex;
+      flex: none;
+      margin-left: auto;
+      padding: 2px;
+      border: var(--bw) solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 3px 0 var(--ink);
+      background: #fff;
+    }
+    .seg label { position: relative; cursor: pointer; }
+    .seg input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+    .seg span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px 4px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: background-color .12s, color .12s;
+    }
+    .seg input:checked + span { background: var(--ink); color: #fff; }
+    .seg input:focus-visible + span { outline: 3px dashed var(--ink); outline-offset: 2px; }
+    .seg label:hover input:not(:checked) + span { background: #ece9ff; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
+    .dot.lav { background: #b8b3ff; }
+    .dot.ink { background: #181822; }
+    .seg input:checked + span .dot.ink { border-color: #fff; }
+
     .credit { margin: 0; padding: 2px 16px 14px; font-size: 12px; color: var(--dim); }
     .credit a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .credit a:hover { color: var(--ink); }
 
     @media (prefers-reduced-motion: reduce) {
-      .row, .switch, .switch::after { transition: none; }
+      .row, .switch, .switch::after, .seg span { transition: none; }
       .row:hover, .row:active { transform: none; }
     }
   </style>
@@ -156,6 +213,26 @@
       <span class="txt"><b>On this site</b><small id="host"></small></span>
       <input class="switch" type="checkbox" id="site">
     </label>
+    <section class="card" aria-label="Style">
+      <fieldset class="line">
+        <legend>Strength</legend>
+        <div class="seg">
+          <label><input type="radio" name="intensity" value="soft"><span>Soft</span></label>
+          <label><input type="radio" name="intensity" value="normal"><span>Normal</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="line">
+        <legend>Look</legend>
+        <div class="seg">
+          <label><input type="radio" name="theme" value="lavender"><span><i class="dot lav"></i>Lavender</span></label>
+          <label><input type="radio" name="theme" value="ink"><span><i class="dot ink"></i>Ink</span></label>
+        </div>
+      </fieldset>
+      <label class="line">
+        <span class="txt"><b>Words</b><small>ドン, カチッ and friends</small></span>
+        <input class="switch" type="checkbox" id="words">
+      </label>
+    </section>
   </main>
 
   <p class="credit">Inspired by <a href="https://github.com/finktheartist/sakuga-vfx" target="_blank" rel="noopener">sakuga-vfx</a></p>

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { rnd } from '../core/math';
+import { isIntensity, isTheme, type Intensity, type Theme } from '../core/tune';
 import { Spawner, type Placement } from './effects';
 import * as svg from './svg';
 
@@ -13,12 +14,27 @@ const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 interface Config {
   enabled: boolean;
   words: boolean;
+  intensity: Intensity;
+  theme: Theme;
 }
 
 function readConfig(): Config {
   const c = vscode.workspace.getConfiguration('sakugaType');
-  return { enabled: c.get('enabled', true), words: c.get('words', true) };
+  const intensity = c.get<string>('intensity', 'normal');
+  const theme = c.get<string>('theme', 'lavender');
+  return {
+    enabled: c.get('enabled', true),
+    words: c.get('words', true),
+    intensity: isIntensity(intensity) ? intensity : 'normal',
+    theme: isTheme(theme) ? theme : 'lavender',
+  };
 }
+
+/** Same intent as the browser levels (src/core/presets.ts): soft = same look, less of everything. */
+const LEVELS = {
+  normal: { shards: 0.45, kira: 0.5, smallBurst: 0.1, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 58], enterBurst: true },
+  soft: { shards: 0, kira: 0.15, smallBurst: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false },
+} as const;
 
 /** Monaco's line height: 0 = automatic (a ratio of the font size), < 8 = a multiplier, otherwise pixels. */
 function lineHeightOf(doc: vscode.TextDocument): number {
@@ -47,6 +63,8 @@ function kindOf(change: vscode.TextDocumentContentChangeEvent): Kind | null {
 export function activate(context: vscode.ExtensionContext): void {
   const spawner = new Spawner();
   let cfg = readConfig();
+  svg.setTheme(cfg.theme);
+  const lv = () => LEVELS[cfg.intensity];
 
   // ── the recipe: same rules as the browser build ──────────────────────────────────────────────
   // Everything is thrown up and away from the line being typed so the text stays readable.
@@ -72,15 +90,21 @@ export function activate(context: vscode.ExtensionContext): void {
       spawner.spawn(editor, at, svg.ticks({ down }), { ...base, dx: -22 });
       lastWord = Date.now();
       sinceWord = 0;
-      nextAt = rnd(9, 15);
+      nextAt = rnd(lv().wordEvery[0], lv().wordEvery[1]);
     };
+    const L = lv();
+    const gapOk = () => Date.now() - lastWord > L.minGap;
 
     if (kind === 'enter') {
-      // `at` is on the NEW line; the burst belongs to the line we just finished typing
-      const prevLine = Math.max(0, at.line - 1);
-      const prevDown = (prevLine - first) * lineHeight < 62;
-      spawner.spawn(editor, new vscode.Position(prevLine, 0), svg.burst(), { ...base, above: !prevDown, dx: 6 });
-      if (cfg.words) word('don', 56, 'hollow');
+      if (L.enterBurst) {
+        // `at` is on the NEW line; the burst belongs to the line we just finished typing
+        const prevLine = Math.max(0, at.line - 1);
+        const prevDown = (prevLine - first) * lineHeight < 62;
+        spawner.spawn(editor, new vscode.Position(prevLine, 0), svg.burst(), { ...base, above: !prevDown, dx: 6 });
+        if (cfg.words) word('don', 56, 'hollow');
+      } else if (cfg.words && gapOk()) {
+        word('don', L.wordSize[1], 'hollow');
+      }
       return;
     }
 
@@ -89,13 +113,13 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
 
-    spawner.spawn(editor, at, svg.dust({ down, shards: Math.random() < 0.45, kira: Math.random() < 0.5 }), base);
-    if (Math.random() < 0.1) spawner.spawn(editor, at, svg.burst({ r: 14 }), { ...base, away: 2 });
+    spawner.spawn(editor, at, svg.dust({ down, shards: Math.random() < L.shards, kira: Math.random() < L.kira }), base);
+    if (Math.random() < L.smallBurst) spawner.spawn(editor, at, svg.burst({ r: 14 }), { ...base, away: 2 });
 
     if (cfg.words) {
       sinceWord++;
-      if (sinceWord >= nextAt && Date.now() - lastWord > 1400) {
-        word(pick(svg.WORD_NAMES), rnd(46, 58), Math.random() < 0.5 ? 'hollow' : 'dotted');
+      if (sinceWord >= Math.min(nextAt, L.wordEvery[1]) && gapOk()) {
+        word(pick(svg.WORD_NAMES), rnd(L.wordSize[0], L.wordSize[1]), Math.random() < 0.5 ? 'hollow' : 'dotted');
       }
     }
   };
@@ -124,6 +148,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('sakugaType')) return;
       cfg = readConfig();
+      svg.setTheme(cfg.theme);
       if (!cfg.enabled) spawner.clear();
       refreshStatus();
     }),

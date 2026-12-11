@@ -1,16 +1,18 @@
 // Landing page script. The playground runs the extension's own effect code; the corner art is drawn from the real lettering paths.
 
 import { Engine } from '../src/core/engine';
-import { createFx } from '../src/core/fx';
+import { createFx, setTheme } from '../src/core/fx';
 import { sakugaRecipes, type RecipeOptions } from '../src/core/presets';
+import { isIntensity, isTheme } from '../src/core/tune';
 import { WORDS } from '../src/core/words';
 import { attach } from '../src/web/attach';
 
 // ───────── playground ─────────
 // Same engine, same recipes, same event wiring as the extension. The options object is read live, so the controls just edit it.
-const FREQUENCY: Record<string, [number, number]> = {
+// `normal` leaves the choice to the strength, which is what the extension really does
+const FREQUENCY: Record<string, [number, number] | undefined> = {
   rare: [12, 20],
-  normal: [9, 15], // what the extension really does
+  normal: undefined,
   often: [4, 7],
 };
 const opts: RecipeOptions = { wordEvery: FREQUENCY.often, minGap: 900, words: true };
@@ -30,9 +32,22 @@ words?.addEventListener('change', () => {
 });
 for (const r of document.querySelectorAll<HTMLInputElement>('input[name="freq"]')) {
   r.addEventListener('change', () => {
-    if (r.checked) opts.wordEvery = FREQUENCY[r.value] ?? FREQUENCY.normal;
+    if (!r.checked) return;
+    opts.wordEvery = FREQUENCY[r.value];
+    opts.minGap = r.value === 'often' ? 900 : undefined;
   });
 }
+for (const r of document.querySelectorAll<HTMLInputElement>('input[name="strength"]')) {
+  r.addEventListener('change', () => {
+    if (r.checked && isIntensity(r.value)) opts.intensity = r.value;
+  });
+}
+for (const r of document.querySelectorAll<HTMLInputElement>('input[name="look"]')) {
+  r.addEventListener('change', () => {
+    if (r.checked && isTheme(r.value)) setTheme(r.value);
+  });
+}
+
 
 // tabs (arrow keys move between tabs, as in the ARIA tabs pattern)
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];

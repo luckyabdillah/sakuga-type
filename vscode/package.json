@@ -44,6 +44,32 @@
           "type": "boolean",
           "default": true,
           "description": "Show the Japanese sound-effect words (ポン, ドン, ...) now and then. Turn off to keep only dust and sparkles."
+        },
+        "sakugaType.intensity": {
+          "type": "string",
+          "enum": [
+            "soft",
+            "normal"
+          ],
+          "enumDescriptions": [
+            "Same look, less of everything: smaller dust, rare sparkles, fewer words, no impact star on Enter.",
+            "The full effect."
+          ],
+          "default": "normal",
+          "description": "How much happens on each keystroke."
+        },
+        "sakugaType.theme": {
+          "type": "string",
+          "enum": [
+            "lavender",
+            "ink"
+          ],
+          "enumDescriptions": [
+            "White, lavender and a violet line.",
+            "Black-and-white manga ink, with pink accents."
+          ],
+          "default": "lavender",
+          "description": "Colours of the effects."
         }
       }
     }

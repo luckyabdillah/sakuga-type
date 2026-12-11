@@ -3,15 +3,25 @@
 // VS Code cannot draw on a canvas over the editor, but a decoration can show an image, and an SVG shown as an image
 // plays its own CSS animation. Each sprite is therefore a self-contained SVG that plays once when it is created
 // (opacity goes to 0 at the end) and is removed by the caller after `life` ms.
-// The look follows sakuga-vfx (MIT, finktheartist): same palette, same lettering, same shapes.
+// The look follows sakuga-vfx (MIT, finktheartist): same palettes, same lettering, same shapes.
 
 import { rnd } from '../core/math';
+import { PALETTES, type Theme } from '../core/tune';
 import { WORDS } from '../core/words';
 
-export const INK = '#1d1a4a';
-export const LINE = '#5a4fd8';
-export const PINK = '#ff5fa8';
-export const SHADE = '#b8b3ff';
+// The colours of the next sprites. Live bindings: setTheme() changes what every function below draws with.
+export let INK = PALETTES.lavender.ink;
+export let LINE = PALETTES.lavender.line;
+export let PINK = PALETTES.lavender.accent;
+export let SHADE = PALETTES.lavender.shade;
+
+export function setTheme(theme: Theme): void {
+  const p = PALETTES[theme] ?? PALETTES.lavender;
+  INK = p.ink;
+  LINE = p.line;
+  PINK = p.accent;
+  SHADE = p.shade;
+}
 
 export interface Sprite {
   svg: string;

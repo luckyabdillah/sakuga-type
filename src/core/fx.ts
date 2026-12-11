@@ -1,17 +1,17 @@
 // The effects used by the input component: puff, shards, ticks.
-// Ported 1:1 from sakuga-vfx (MIT, finktheartist) so stage 1 matches the source. Stage 2 will add softer presets.
+// Ported 1:1 from sakuga-vfx (MIT, finktheartist). The palette can be swapped at runtime (see setTheme).
 
 import type { Ctx, Engine } from './engine';
 import { TAU, Spring, clamp, rnd, out, inn, back } from './math';
+import { PALETTES, type Palette, type Theme } from './tune';
 import { WORDS } from './words';
 
-export const P = {
-  fill: '#ffffff',
-  shade: '#b8b3ff',
-  line: '#5a4fd8',
-  accent: '#ff5fa8',
-  ink: '#1d1a4a',
-};
+/** The live palette. Effects read it every frame, so a theme change also recolours what is on screen. */
+export const P: Palette = { ...PALETTES.lavender };
+
+export function setTheme(theme: Theme): void {
+  Object.assign(P, PALETTES[theme] ?? PALETTES.lavender);
+}
 
 /** circles drawn as one shape: outline, shadow tone, then the light side slid up and to the left */
 function blob(
@@ -162,11 +162,9 @@ function bake(name: string, fc: string, oc: string, dots: boolean): HTMLCanvasEl
 
 /** two lettering styles: hollow (white with an ink edge) and dotted (screentone letters) */
 export type WordStyle = 'hollow' | 'dotted' | 'ink';
-const STYLES: Record<WordStyle, { col?: string; edge: string; dots?: boolean }> = {
-  hollow: { col: '#ffffff', edge: P.ink },
-  dotted: { dots: true, edge: P.ink },
-  ink: { col: P.ink, edge: '#ffffff' },
-};
+// a function, not a table: the ink colour follows the theme (baked words are cached per colour)
+const styleOf = (style: WordStyle): { col?: string; edge: string; dots?: boolean } =>
+  style === 'dotted' ? { dots: true, edge: P.ink } : style === 'ink' ? { col: P.ink, edge: '#ffffff' } : { col: '#ffffff', edge: P.ink };
 
 export interface SfxOpts {
   size?: number;
@@ -190,7 +188,7 @@ export function createFx(engine: Engine) {
   /** A word lands a size too big and wobbles while it stays. `size` is its width in px. */
   function sfx(name: string, x: number, y: number, { size = 64, rot = -0.14, life = 0.95, style = 'hollow' }: SfxOpts = {}) {
     const d = WORDS[name];
-    const st = STYLES[style];
+    const st = styleOf(style);
     const c = d && bake(name, st.col ?? P.ink, st.edge, !!st.dots);
     if (!d || !c) return;
     const s = new Spring(0.2, 520, 17);

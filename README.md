@@ -144,7 +144,6 @@ You can run `npm run release` locally to inspect the files in `release/` first (
 
 ## Roadmap
 
-- Intensity presets (`off`, `soft`, `normal`) in the popup and VS Code settings. Today everything is "normal".
 - Share the "recipes" (when each effect fires) between browsers and VS Code. Today they are written twice.
 - Automated tests for caret positioning.
 - More effects from sakuga-vfx. Slashes, rings and speed lines are left out on purpose for now: they are too big for typing.
@@ -152,7 +151,7 @@ You can run `npm run release` locally to inspect the files in `release/` first (
 
 ## Privacy
 
-To place an effect, Sakuga Type measures where the caret is, which means it briefly reads the text of the field you are typing in. That text is never stored, logged, or sent anywhere, and password fields are ignored entirely. The only thing saved is your own settings (on/off, sites you turned it off on) in the browser's local extension storage.
+To place an effect, Sakuga Type measures where the caret is, which means it briefly reads the text of the field you are typing in. That text is never stored, logged, or sent anywhere, and password fields are ignored entirely. The only thing saved is your own settings (on/off, sites you turned it off on, style choices) in the browser's local extension storage.
 
 ## License
 

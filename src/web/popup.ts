@@ -1,3 +1,4 @@
+import { isIntensity, isTheme } from '../core/tune';
 import { isActive, loadSettings, saveSettings, type Settings } from './settings';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,6 +21,8 @@ async function main() {
   const site = $<HTMLInputElement>('site');
   const siteRow = $('site-row');
   const hostEl = $('host');
+  const words = $<HTMLInputElement>('words');
+  const radios = (name: string) => [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
 
   const render = () => {
     all.checked = settings.enabled;
@@ -31,6 +34,9 @@ async function main() {
     } else {
       siteRow.hidden = true;
     }
+    for (const r of radios('intensity')) r.checked = r.value === settings.intensity;
+    for (const r of radios('theme')) r.checked = r.value === settings.theme;
+    words.checked = settings.words;
     document.body.classList.toggle('off', !host ? !settings.enabled : !isActive(settings, host));
   };
 
@@ -45,6 +51,23 @@ async function main() {
     settings.disabledHosts = site.checked ? rest : [...rest, host];
     await saveSettings(settings);
     render();
+  });
+
+  for (const r of radios('intensity')) {
+    r.addEventListener('change', async () => {
+      if (r.checked && isIntensity(r.value)) settings.intensity = r.value;
+      await saveSettings(settings);
+    });
+  }
+  for (const r of radios('theme')) {
+    r.addEventListener('change', async () => {
+      if (r.checked && isTheme(r.value)) settings.theme = r.value;
+      await saveSettings(settings);
+    });
+  }
+  words.addEventListener('change', async () => {
+    settings.words = words.checked;
+    await saveSettings(settings);
   });
 
   render();

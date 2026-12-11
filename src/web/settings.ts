@@ -1,13 +1,37 @@
 // Settings live in chrome.storage.local (works unchanged in Firefox MV3).
 // When there is no extension runtime (the plain demo page), defaults are used.
 
+import { isIntensity, isTheme, type Intensity, type Theme } from '../core/tune';
+
 export interface Settings {
   enabled: boolean;
   /** hostnames where effects are turned off */
   disabledHosts: string[];
+  intensity: Intensity;
+  theme: Theme;
+  /** the Japanese sound-effect words */
+  words: boolean;
 }
 
-export const DEFAULTS: Settings = { enabled: true, disabledHosts: [] };
+export const DEFAULTS: Settings = {
+  enabled: true,
+  disabledHosts: [],
+  intensity: 'normal',
+  theme: 'lavender',
+  words: true,
+};
+
+/** Stored settings may come from an older version or be hand-edited: fill gaps and drop unknown values. */
+function normalize(raw: Partial<Settings> | undefined): Settings {
+  const s = { ...DEFAULTS, ...raw };
+  return {
+    enabled: s.enabled !== false,
+    disabledHosts: Array.isArray(s.disabledHosts) ? s.disabledHosts.filter((h) => typeof h === 'string') : [],
+    intensity: isIntensity(s.intensity) ? s.intensity : DEFAULTS.intensity,
+    theme: isTheme(s.theme) ? s.theme : DEFAULTS.theme,
+    words: s.words !== false,
+  };
+}
 
 const KEY = 'settings';
 
@@ -16,9 +40,9 @@ const store = (): chrome.storage.LocalStorageArea | null =>
 
 export async function loadSettings(): Promise<Settings> {
   const s = store();
-  if (!s) return { ...DEFAULTS };
+  if (!s) return normalize(undefined);
   const got = await s.get(KEY);
-  return { ...DEFAULTS, ...(got[KEY] as Partial<Settings> | undefined) };
+  return normalize(got[KEY] as Partial<Settings> | undefined);
 }
 
 export async function saveSettings(next: Settings): Promise<void> {
@@ -28,7 +52,7 @@ export async function saveSettings(next: Settings): Promise<void> {
 export function onSettingsChanged(cb: (s: Settings) => void): void {
   if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes[KEY]) cb({ ...DEFAULTS, ...(changes[KEY].newValue as Partial<Settings>) });
+    if (area === 'local' && changes[KEY]) cb(normalize(changes[KEY].newValue as Partial<Settings> | undefined));
   });
 }
 
