@@ -27,6 +27,7 @@ async function main() {
       hostEl.textContent = host;
       site.checked = !settings.disabledHosts.includes(host);
       site.disabled = !settings.enabled;
+      siteRow.classList.toggle('locked', site.disabled);
     } else {
       siteRow.hidden = true;
     }

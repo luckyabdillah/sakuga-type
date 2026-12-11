@@ -4,7 +4,7 @@
 //   node scripts/build.mjs --zip     also write dist/*.zip (dependency-free, see scripts/zip.mjs)
 
 import { build, context } from 'esbuild';
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { zipDir } from './zip.mjs';
 import { resolve } from 'node:path';
 import { currentVersion } from './version.mjs';
@@ -56,6 +56,13 @@ const manifests = {
   },
 };
 
+// popup fonts (latin subsets, SIL OFL) come from the @fontsource dev dependencies, same files as the landing page
+const fontFiles = [
+  ['dela-gothic-one', 'dela-gothic-one-latin-400-normal.woff2'],
+  ['zen-maru-gothic', 'zen-maru-gothic-latin-500-normal.woff2'],
+  ['zen-maru-gothic', 'zen-maru-gothic-latin-700-normal.woff2'],
+];
+
 const targets = { chrome: 'chrome110', firefox: 'firefox140' };
 
 for (const name of Object.keys(manifests)) {
@@ -63,6 +70,10 @@ for (const name of Object.keys(manifests)) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   cpSync(resolve(root, 'public'), out, { recursive: true });
+  const fonts = resolve(out, 'fonts');
+  mkdirSync(fonts, { recursive: true });
+  for (const [pkg, file] of fontFiles) copyFileSync(resolve(root, 'node_modules/@fontsource', pkg, 'files', file), resolve(fonts, file));
+  for (const pkg of ['dela-gothic-one', 'zen-maru-gothic']) copyFileSync(resolve(root, 'node_modules/@fontsource', pkg, 'LICENSE'), resolve(fonts, `OFL-${pkg}.txt`));
   writeFileSync(resolve(out, 'manifest.json'), JSON.stringify(manifests[name], null, 2));
 
   const opts = {

@@ -4,21 +4,160 @@
   <meta charset="utf-8">
   <title>Sakuga Type</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { margin: 0; padding: 14px 16px; width: 240px; font: 14px/1.4 system-ui, sans-serif; }
-    h1 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
-    label { display: flex; align-items: center; gap: 10px; padding: 7px 0; cursor: pointer; }
-    label small { display: block; opacity: .6; font-size: 12px; }
-    input { width: 16px; height: 16px; accent-color: #ff5fa8; }
-    body.off h1 { opacity: .55; }
-    .credit { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); font-size: 12px; opacity: .65; }
-    .credit a { color: inherit; }
+    /* Same look as the landing page: manga ink. Thick outlines, hard shadows, flat colour, halftone dots.
+       Fonts are bundled with the extension (fonts/), nothing is loaded from the network. */
+    @font-face { font-family: "Dela Gothic One"; font-weight: 400; font-display: swap; src: url("fonts/dela-gothic-one-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("fonts/zen-maru-gothic-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("fonts/zen-maru-gothic-latin-700-normal.woff2") format("woff2"); }
+
+    :root {
+      color-scheme: light;
+      --ink: #1d1a4a;
+      --paper: #f5f3ff;
+      --soft: #b8b3ff;
+      --tile: #8f8df7;
+      --pink: #ff5fa8;
+      --dim: #5b5788;
+      --bw: 3px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 320px;
+      color: var(--ink);
+      background: var(--paper) radial-gradient(#dcd8ff 1.4px, transparent 1.6px) 0 0 / 14px 14px;
+      font: 500 14px/1.35 "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--tile) radial-gradient(rgba(255, 255, 255, .38) 1.5px, transparent 1.7px) 0 0 / 12px 12px;
+      border-bottom: var(--bw) solid var(--ink);
+    }
+    .logo { flex: none; width: 44px; height: 44px; border-radius: 11px; transform: rotate(-6deg); filter: drop-shadow(2px 3px 0 var(--ink)); }
+    .titles { min-width: 0; }
+    h1 {
+      margin: 0;
+      font: 400 18px/1.1 "Dela Gothic One", system-ui, sans-serif;
+      color: #fff;
+      white-space: nowrap;
+      -webkit-text-stroke: 5px var(--ink);
+      paint-order: stroke fill;
+      letter-spacing: .01em;
+    }
+    .tag { margin: 3px 0 0; white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--ink); }
+
+    .badge {
+      margin-left: auto;
+      flex: none;
+      width: 60px; /* same width for ON and OFF, so nothing shifts when it flips */
+      padding: 2px 0 3px;
+      text-align: center;
+      border: var(--bw) solid var(--ink);
+      border-radius: 999px;
+      background: var(--pink);
+      box-shadow: 2px 3px 0 var(--ink);
+      font: 400 13px/1.2 "Dela Gothic One", system-ui, sans-serif;
+      transform: rotate(5deg);
+    }
+    .badge .no { display: none; }
+    body.off .badge { background: #fff; color: var(--dim); }
+    body.off .badge .yes { display: none; }
+    body.off .badge .no { display: inline; }
+    body.off .logo { filter: drop-shadow(2px 3px 0 var(--ink)) grayscale(.7); }
+
+    main { padding: 16px 16px 4px; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      background: #fff;
+      border: var(--bw) solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 5px 0 var(--soft);
+      cursor: pointer;
+      transition: transform .08s, box-shadow .08s;
+    }
+    .row[hidden] { display: none; } /* display:flex above would otherwise beat the hidden attribute */
+    .row:hover { transform: translate(-1px, -1px); box-shadow: 5px 6px 0 var(--soft); }
+    .row:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--soft); }
+    .row.locked { cursor: not-allowed; }
+    .row.locked:hover, .row.locked:active { transform: none; box-shadow: 4px 5px 0 var(--soft); }
+    .txt { min-width: 0; }
+    .txt b { display: block; font-weight: 700; font-size: 15px; }
+    .txt small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--dim); }
+    .txt small:empty { display: none; }
+
+    /* toggle switch: a native checkbox drawn by CSS (appearance: none), so it still works with keyboard and screen readers */
+    .switch {
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      flex: none;
+      width: 48px;
+      height: 28px;
+      margin: 0;
+      background: #fff;
+      border: var(--bw) solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 2px 3px 0 var(--ink);
+      cursor: inherit;
+      transition: background-color .15s;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px; /* inner box is 28 - 2*3 = 22px tall and 42px wide, so a 16px knob sits 3px from every edge */
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform .15s;
+    }
+    .switch:checked { background: var(--pink); }
+    .switch:checked::after { transform: translateX(20px); }
+    .switch:disabled { opacity: .45; }
+    .switch:focus-visible { outline: 3px dashed var(--ink); outline-offset: 3px; }
+
+    .credit { margin: 0; padding: 2px 16px 14px; font-size: 12px; color: var(--dim); }
+    .credit a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .credit a:hover { color: var(--ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .row, .switch, .switch::after { transition: none; }
+      .row:hover, .row:active { transform: none; }
+    }
   </style>
 </head>
 <body>
-  <h1>Sakuga Type</h1>
-  <label><input type="checkbox" id="all"><span>Enabled</span></label>
-  <label id="site-row"><input type="checkbox" id="site"><span>On this site<small id="host"></small></span></label>
+  <header class="head">
+    <img class="logo" src="icons/48.png" width="44" height="44" alt="">
+    <div class="titles">
+      <h1>Sakuga Type</h1>
+      <p class="tag">Manga-style typing effects</p>
+    </div>
+    <span class="badge" aria-hidden="true"><span class="yes">ON</span><span class="no">OFF</span></span>
+  </header>
+
+  <main>
+    <label class="row" id="all-row">
+      <span class="txt"><b>Enabled</b><small>Everywhere you type</small></span>
+      <input class="switch" type="checkbox" id="all">
+    </label>
+    <label class="row" id="site-row">
+      <span class="txt"><b>On this site</b><small id="host"></small></span>
+      <input class="switch" type="checkbox" id="site">
+    </label>
+  </main>
+
   <p class="credit">Inspired by <a href="https://github.com/finktheartist/sakuga-vfx" target="_blank" rel="noopener">sakuga-vfx</a></p>
   <script src="popup.js"></script>
 </body>
