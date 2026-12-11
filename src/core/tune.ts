@@ -3,9 +3,14 @@
 
 export type Intensity = 'soft' | 'normal';
 export type Theme = 'lavender' | 'ink';
+/** how often a word pops up, relative to what the intensity does by itself ('sometimes') */
+export type WordRate = 'rare' | 'sometimes' | 'often';
 
 export const INTENSITIES: readonly Intensity[] = ['soft', 'normal'];
 export const THEMES: readonly Theme[] = ['lavender', 'ink'];
+export const WORD_RATES: readonly WordRate[] = ['rare', 'sometimes', 'often'];
+/** word rate as a factor on the keystrokes between words and on the shortest time between them */
+export const WORD_RATE_FACTOR: Record<WordRate, number> = { rare: 1.7, sometimes: 1, often: 0.45 };
 
 export interface Palette {
   /** light side of every shape */
@@ -27,3 +32,4 @@ export const PALETTES: Record<Theme, Palette> = {
 
 export const isIntensity = (v: unknown): v is Intensity => INTENSITIES.includes(v as Intensity);
 export const isTheme = (v: unknown): v is Theme => THEMES.includes(v as Theme);
+export const isWordRate = (v: unknown): v is WordRate => WORD_RATES.includes(v as WordRate);

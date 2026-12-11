@@ -3,7 +3,7 @@
 
 import { WORD_NAMES, type Fx, type WordStyle } from './fx';
 import { rnd } from './math';
-import type { Intensity } from './tune';
+import { WORD_RATE_FACTOR, type Intensity, type WordRate } from './tune';
 
 /** Caret line in viewport coordinates: x of the caret, top and bottom of the line it sits on. */
 export interface Caret {
@@ -27,10 +27,8 @@ const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 export interface RecipeOptions {
   /** how much happens per keystroke. Default 'normal'. */
   intensity?: Intensity;
-  /** a word shows up after this many keystrokes (random in [min, max]). Default: from the intensity. */
-  wordEvery?: [number, number];
-  /** never two words closer than this, ms. Default: from the intensity. */
-  minGap?: number;
+  /** how often a word shows up, relative to the intensity. Default 'sometimes'. */
+  wordRate?: WordRate;
   /** show the Japanese words at all. Default true. */
   words?: boolean;
 }
@@ -70,8 +68,12 @@ const REPEAT_MS = 110;
  */
 export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   const lv = () => LEVELS[opts.intensity ?? 'normal'] ?? LEVELS.normal;
-  const every = () => opts.wordEvery ?? lv().wordEvery;
-  const gapOk = () => performance.now() - lastWord > (opts.minGap ?? lv().minGap);
+  const rate = () => WORD_RATE_FACTOR[opts.wordRate ?? 'sometimes'] ?? 1;
+  const every = (): [number, number] => {
+    const [a, b] = lv().wordEvery;
+    return [Math.max(2, Math.round(a * rate())), Math.max(3, Math.round(b * rate()))];
+  };
+  const gapOk = () => performance.now() - lastWord > lv().minGap * rate();
   let sinceWord = 0;
   let nextAt = rnd(every()[0], every()[1]);
   let lastWord = 0;

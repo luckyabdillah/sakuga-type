@@ -24,6 +24,7 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
     engine.enabled = isActive(s, host);
     opts.intensity = s.intensity;
     opts.words = s.words;
+    opts.wordRate = s.wordRate;
     setTheme(s.theme);
     if (!engine.enabled) engine.clear();
   };

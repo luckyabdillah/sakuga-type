@@ -1,7 +1,7 @@
 // Settings live in chrome.storage.local (works unchanged in Firefox MV3).
 // When there is no extension runtime (the plain demo page), defaults are used.
 
-import { isIntensity, isTheme, type Intensity, type Theme } from '../core/tune';
+import { isIntensity, isTheme, isWordRate, type Intensity, type Theme, type WordRate } from '../core/tune';
 
 export interface Settings {
   enabled: boolean;
@@ -11,6 +11,7 @@ export interface Settings {
   theme: Theme;
   /** the Japanese sound-effect words */
   words: boolean;
+  wordRate: WordRate;
 }
 
 export const DEFAULTS: Settings = {
@@ -19,6 +20,7 @@ export const DEFAULTS: Settings = {
   intensity: 'normal',
   theme: 'lavender',
   words: true,
+  wordRate: 'sometimes',
 };
 
 /** Stored settings may come from an older version or be hand-edited: fill gaps and drop unknown values. */
@@ -30,6 +32,7 @@ function normalize(raw: Partial<Settings> | undefined): Settings {
     intensity: isIntensity(s.intensity) ? s.intensity : DEFAULTS.intensity,
     theme: isTheme(s.theme) ? s.theme : DEFAULTS.theme,
     words: s.words !== false,
+    wordRate: isWordRate(s.wordRate) ? s.wordRate : DEFAULTS.wordRate,
   };
 }
 

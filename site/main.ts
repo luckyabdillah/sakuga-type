@@ -3,19 +3,13 @@
 import { Engine } from '../src/core/engine';
 import { createFx, setTheme } from '../src/core/fx';
 import { sakugaRecipes, type RecipeOptions } from '../src/core/presets';
-import { isIntensity, isTheme } from '../src/core/tune';
+import { isIntensity, isTheme, isWordRate } from '../src/core/tune';
 import { WORDS } from '../src/core/words';
 import { attach } from '../src/web/attach';
 
 // ───────── playground ─────────
 // Same engine, same recipes, same event wiring as the extension. The options object is read live, so the controls just edit it.
-// `normal` leaves the choice to the strength, which is what the extension really does
-const FREQUENCY: Record<string, [number, number] | undefined> = {
-  rare: [12, 20],
-  normal: undefined,
-  often: [4, 7],
-};
-const opts: RecipeOptions = { wordEvery: FREQUENCY.often, minGap: 900, words: true };
+const opts: RecipeOptions = { wordRate: 'often', words: true }; // the playground shows off a little
 const engine = new Engine();
 attach(engine, sakugaRecipes(createFx(engine), opts));
 
@@ -32,9 +26,7 @@ words?.addEventListener('change', () => {
 });
 for (const r of document.querySelectorAll<HTMLInputElement>('input[name="freq"]')) {
   r.addEventListener('change', () => {
-    if (!r.checked) return;
-    opts.wordEvery = FREQUENCY[r.value];
-    opts.minGap = r.value === 'often' ? 900 : undefined;
+    if (r.checked && isWordRate(r.value)) opts.wordRate = r.value;
   });
 }
 for (const r of document.querySelectorAll<HTMLInputElement>('input[name="strength"]')) {

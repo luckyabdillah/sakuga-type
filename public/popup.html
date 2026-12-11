@@ -141,9 +141,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      min-height: 46px;
+      min-height: 58px;
       margin: 0;
-      padding: 6px 0;
+      padding: 12px 0;
       border: 0;
       border-top: 2px dashed #dcd8ff;
     }
@@ -184,6 +184,16 @@
     .dot.ink { background: #181822; }
     .seg input:checked + span .dot.ink { border-color: #fff; }
 
+    /* "How often" belongs to Words: no line between them, and the choices get a row of their own (they do not fit
+       next to the label in 320px) */
+    .line.sub { display: block; border-top: 0; padding: 2px 0 16px; min-height: 0; }
+    .line.sub legend { float: none; margin-bottom: 6px; font-size: 13px; color: var(--dim); }
+    .seg.wide { margin-left: 0; }
+    .seg.wide label { flex: 1; }
+    .seg.wide span { justify-content: center; }
+    .line.sub:disabled { opacity: .45; }
+    .line.sub:disabled .seg label { cursor: not-allowed; }
+
     .credit { margin: 0; padding: 2px 16px 14px; font-size: 12px; color: var(--dim); }
     .credit a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
     .credit a:hover { color: var(--ink); }
@@ -218,7 +228,7 @@
         <legend>Strength</legend>
         <div class="seg">
           <label><input type="radio" name="intensity" value="soft"><span>Soft</span></label>
-          <label><input type="radio" name="intensity" value="normal"><span>Normal</span></label>
+          <label><input type="radio" name="intensity" value="normal"><span>Full</span></label>
         </div>
       </fieldset>
       <fieldset class="line">
@@ -232,6 +242,14 @@
         <span class="txt"><b>Words</b><small>ドン, カチッ and friends</small></span>
         <input class="switch" type="checkbox" id="words">
       </label>
+      <fieldset class="line sub" id="rate-row">
+        <legend>How often</legend>
+        <div class="seg wide">
+          <label><input type="radio" name="rate" value="rare"><span>Rare</span></label>
+          <label><input type="radio" name="rate" value="sometimes"><span>Sometimes</span></label>
+          <label><input type="radio" name="rate" value="often"><span>Often</span></label>
+        </div>
+      </fieldset>
     </section>
   </main>
 

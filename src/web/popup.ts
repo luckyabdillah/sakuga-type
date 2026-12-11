@@ -1,4 +1,4 @@
-import { isIntensity, isTheme } from '../core/tune';
+import { isIntensity, isTheme, isWordRate } from '../core/tune';
 import { isActive, loadSettings, saveSettings, type Settings } from './settings';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -22,6 +22,7 @@ async function main() {
   const siteRow = $('site-row');
   const hostEl = $('host');
   const words = $<HTMLInputElement>('words');
+  const rateRow = $<HTMLFieldSetElement>('rate-row');
   const radios = (name: string) => [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
 
   const render = () => {
@@ -37,6 +38,8 @@ async function main() {
     for (const r of radios('intensity')) r.checked = r.value === settings.intensity;
     for (const r of radios('theme')) r.checked = r.value === settings.theme;
     words.checked = settings.words;
+    for (const r of radios('rate')) r.checked = r.value === settings.wordRate;
+    rateRow.disabled = !settings.words;
     document.body.classList.toggle('off', !host ? !settings.enabled : !isActive(settings, host));
   };
 
@@ -68,7 +71,14 @@ async function main() {
   words.addEventListener('change', async () => {
     settings.words = words.checked;
     await saveSettings(settings);
+    render();
   });
+  for (const r of radios('rate')) {
+    r.addEventListener('change', async () => {
+      if (r.checked && isWordRate(r.value)) settings.wordRate = r.value;
+      await saveSettings(settings);
+    });
+  }
 
   render();
 }

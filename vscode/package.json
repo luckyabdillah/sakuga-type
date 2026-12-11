@@ -45,6 +45,21 @@
           "default": true,
           "description": "Show the Japanese sound-effect words (ポン, ドン, ...) now and then. Turn off to keep only dust and sparkles."
         },
+        "sakugaType.wordRate": {
+          "type": "string",
+          "enum": [
+            "rare",
+            "sometimes",
+            "often"
+          ],
+          "enumDescriptions": [
+            "Less often than the intensity does by itself.",
+            "As often as the intensity does by itself.",
+            "About twice as often."
+          ],
+          "default": "sometimes",
+          "description": "How often the Japanese words show up (when `sakugaType.words` is on)."
+        },
         "sakugaType.intensity": {
           "type": "string",
           "enum": [

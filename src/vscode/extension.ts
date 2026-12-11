@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { rnd } from '../core/math';
-import { isIntensity, isTheme, type Intensity, type Theme } from '../core/tune';
+import { WORD_RATE_FACTOR, isIntensity, isTheme, isWordRate, type Intensity, type Theme, type WordRate } from '../core/tune';
 import { Spawner, type Placement } from './effects';
 import * as svg from './svg';
 
@@ -15,17 +15,20 @@ interface Config {
   enabled: boolean;
   words: boolean;
   intensity: Intensity;
+  wordRate: WordRate;
   theme: Theme;
 }
 
 function readConfig(): Config {
   const c = vscode.workspace.getConfiguration('sakugaType');
   const intensity = c.get<string>('intensity', 'normal');
+  const wordRate = c.get<string>('wordRate', 'sometimes');
   const theme = c.get<string>('theme', 'lavender');
   return {
     enabled: c.get('enabled', true),
     words: c.get('words', true),
     intensity: isIntensity(intensity) ? intensity : 'normal',
+    wordRate: isWordRate(wordRate) ? wordRate : 'sometimes',
     theme: isTheme(theme) ? theme : 'lavender',
   };
 }
@@ -65,6 +68,13 @@ export function activate(context: vscode.ExtensionContext): void {
   let cfg = readConfig();
   svg.setTheme(cfg.theme);
   const lv = () => LEVELS[cfg.intensity];
+  // keystrokes between words and the shortest time between them, after the word rate
+  const every = (): [number, number] => {
+    const k = WORD_RATE_FACTOR[cfg.wordRate];
+    const [a, b] = lv().wordEvery;
+    return [Math.max(2, Math.round(a * k)), Math.max(3, Math.round(b * k))];
+  };
+  const minGap = () => lv().minGap * WORD_RATE_FACTOR[cfg.wordRate];
 
   // ── the recipe: same rules as the browser build ──────────────────────────────────────────────
   // Everything is thrown up and away from the line being typed so the text stays readable.
@@ -90,10 +100,10 @@ export function activate(context: vscode.ExtensionContext): void {
       spawner.spawn(editor, at, svg.ticks({ down }), { ...base, dx: -22 });
       lastWord = Date.now();
       sinceWord = 0;
-      nextAt = rnd(lv().wordEvery[0], lv().wordEvery[1]);
+      nextAt = rnd(every()[0], every()[1]);
     };
     const L = lv();
-    const gapOk = () => Date.now() - lastWord > L.minGap;
+    const gapOk = () => Date.now() - lastWord > minGap();
 
     if (kind === 'enter') {
       if (L.enterBurst) {
@@ -118,7 +128,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
     if (cfg.words) {
       sinceWord++;
-      if (sinceWord >= Math.min(nextAt, L.wordEvery[1]) && gapOk()) {
+      if (sinceWord >= Math.min(nextAt, every()[1]) && gapOk()) {
         word(pick(svg.WORD_NAMES), rnd(L.wordSize[0], L.wordSize[1]), Math.random() < 0.5 ? 'hollow' : 'dotted');
       }
     }
