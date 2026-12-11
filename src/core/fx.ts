@@ -1,10 +1,11 @@
-// The effects used by the input component: puff, shards, ticks.
+// The effects: puff, shards, ticks, kira, burst and the lettering from the v1 input component,
+// plus brakeDust, smokeRingWisp and seamSlash from the v2 core, scaled down for a line of text.
 // Ported 1:1 from sakuga-vfx (MIT, finktheartist). The palette can be swapped at runtime (see setTheme).
 
 import type { Ctx, Engine } from './engine';
-import { TAU, Spring, clamp, rnd, out, inn, back } from './math';
+import { TAU, Spring, clamp, lerp, rnd, out, inn, back } from './math';
 import { PALETTES, type Palette, type Theme } from './tune';
-import { WORDS } from './words';
+import { RANDOM_WORDS, WORDS } from './words';
 
 /** The live palette. Effects read it every frame, so a theme change also recolours what is on screen. */
 export const P: Palette = { ...PALETTES.lavender };
@@ -106,7 +107,8 @@ export interface TicksOpts {
 const shapes = new Map<string, { w: number; h: number; p: Path2D }>();
 const baked = new Map<string, HTMLCanvasElement>();
 
-export const WORD_NAMES = Object.keys(WORDS);
+/** the words picked at random while typing */
+export const WORD_NAMES: readonly string[] = RANDOM_WORDS;
 
 function word(name: string) {
   let s = shapes.get(name);
@@ -362,7 +364,167 @@ export function createFx(engine: Engine) {
     });
   }
 
-  return { puff, shards, ticks, sfx, kira, burst };
+  /**
+   * Skid dust (v2 brakeDust): a cloud billows up behind something that braked hard, with a curl inside and two
+   * friction lines along the ground. `dir` is the direction of travel; the dust is left behind it.
+   */
+  function brakeDust(x: number, y: number, { dir = 1, scale = 1, life = 0.52 }: { dir?: number; scale?: number; life?: number } = {}) {
+    const back_ = -dir;
+    const lobes = [
+      { ox: 0, oy: 0, r: 0.95 },
+      { ox: 0.68, oy: 0.16, r: 0.78 },
+      { ox: 1.22, oy: 0.24, r: 0.56 },
+      { ox: 0.42, oy: -0.52, r: 0.72 },
+      { ox: 0.94, oy: -0.34, r: 0.58 },
+      { ox: -0.45, oy: 0.2, r: 0.62 },
+    ];
+    const sc = scale;
+    add(life, (k, t, g) => {
+      const enter = out(clamp(k / 0.18));
+      const exit = inn(clamp((k - 0.54) / 0.46));
+      const s = back(clamp(t / 0.05)) * (1 - exit);
+      if (s < 0.08) return;
+      const baseR = 21 * sc * (0.62 + 0.46 * enter) * (1 - exit * 0.85);
+      const bx = x + back_ * (18 + 18 * enter) * sc;
+      const by = y + 3 * sc;
+      const u = new Path2D();
+      for (const lb of lobes) {
+        const cx = bx + back_ * lb.ox * baseR * 0.92;
+        const cy = by + lb.oy * baseR * 0.82 - enter * 4 * sc;
+        const rr = baseR * lb.r * (1 + 0.05 * Math.sin(t * 8 + lb.ox * 5));
+        u.moveTo(cx + rr, cy);
+        u.arc(cx, cy, rr, 0, TAU);
+      }
+      g.save();
+      g.lineWidth = 3.8 * sc * Math.min(1, s + 0.2);
+      g.strokeStyle = P.line;
+      g.stroke(u);
+      g.restore();
+      g.save();
+      g.clip(u);
+      g.fillStyle = P.shade;
+      g.fillRect(-1e4, -1e4, 2e4, 2e4);
+      g.save();
+      g.translate(dir * baseR * 0.18, -baseR * 0.36);
+      g.fillStyle = P.fill;
+      g.fill(u);
+      g.restore();
+      // the curl inside the trailing lobe
+      const sx = bx + back_ * baseR * 0.98;
+      const sy = by + baseR * 0.04;
+      g.strokeStyle = P.line;
+      g.lineWidth = 1.85 * Math.max(0.6, sc);
+      g.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * Math.PI * 2.15;
+        const rr = baseR * (0.38 - 0.3 * (i / 18));
+        g[i ? 'lineTo' : 'moveTo'](sx + back_ * Math.cos(a) * rr, sy + Math.sin(a) * rr);
+      }
+      g.stroke();
+      g.restore();
+      // friction lines along the ground
+      g.strokeStyle = P.line;
+      g.lineWidth = 2.1 * Math.max(0.6, sc) * (1 - exit * 0.85);
+      g.beginPath();
+      for (const dy of [-2, 4]) {
+        g.moveTo(x + dir * 10 * sc, y + (11 + dy) * sc);
+        g.lineTo(x + back_ * (44 + 28 * enter) * sc, y + (11 + dy) * sc);
+      }
+      g.stroke();
+    });
+  }
+
+  /** A smoke ring (v2 smokeRingWisp): a thin S-curved wisp rises from (x, y) and a wavy ring floats at its top. */
+  function smokeRing(x: number, y: number, { r = 28, scale = 1, life = 0.96 }: { r?: number; scale?: number; life?: number } = {}) {
+    const ph = rnd(TAU);
+    const sc = scale;
+    r *= sc;
+    add(life, (k, t, g) => {
+      const enter = out(clamp(k / 0.32));
+      const exit = inn(clamp((k - 0.58) / 0.42));
+      const s = back(clamp(t / 0.18)) * (1 - exit);
+      if (s < 0.06) return;
+      const rx = x - 14 * enter * sc;
+      const ry = y - (24 + 34 * enter) * sc;
+      const tailAlive = 1 - inn(clamp((k - 0.24) / 0.56));
+      if (tailAlive > 0.08) {
+        const tp = new Path2D();
+        const y0 = y - 6 * (1 - tailAlive);
+        const y1 = ry + r * 0.36;
+        const w0 = 2 * tailAlive * sc;
+        const w1 = 9.5 * tailAlive * s * sc;
+        tp.moveTo(x + 6 * sc, y0);
+        tp.bezierCurveTo(x + 22 * sc, lerp(y0, y1, 0.35), rx - 22 * sc, lerp(y0, y1, 0.68), rx + w1, y1);
+        tp.lineTo(rx - w1 * 0.6, y1);
+        tp.bezierCurveTo(rx - 30 * sc, lerp(y0, y1, 0.68), x + 12 * sc, lerp(y0, y1, 0.35), x + 6 * sc - w0, y0);
+        tp.closePath();
+        shape(g, tp, 1.15, 2.2 * sc);
+      }
+      const hole = 0.44 + 0.18 * k;
+      const p = new Path2D();
+      for (const [m, bump] of [[1, 0.11], [hole, 0.06]]) {
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * TAU;
+          const rr = r * s * m * (1 + bump * Math.sin(a * 6 + ph + t * 2));
+          p[i ? 'lineTo' : 'moveTo'](rx + Math.cos(a) * rr * 1.15, ry + Math.sin(a) * rr * 0.48);
+        }
+      }
+      g.save();
+      g.lineWidth = 2.8 * Math.max(0.6, sc);
+      g.strokeStyle = P.line;
+      g.stroke(p);
+      g.restore();
+      g.save();
+      g.clip(p, 'evenodd');
+      g.fillStyle = P.shade;
+      g.fillRect(-1e4, -1e4, 2e4, 2e4);
+      g.translate(-r * 0.08, -r * 0.22);
+      g.fillStyle = P.fill;
+      g.fill(p, 'evenodd');
+      g.restore();
+    });
+  }
+
+  /**
+   * A katana crescent (v2 seamSlash): a white blade with a pink under-edge sweeps from lower left to upper right.
+   * Everything is drawn between y - 28*scale and y + 46*scale.
+   */
+  function seamSlash(x: number, y: number, w = 200, { scale = 1, life = 0.16 }: { scale?: number; life?: number } = {}) {
+    const sc = scale;
+    add(life, (k, t, g) => {
+      const head = out(clamp(k / 0.34));
+      const tail = inn(clamp((k - 0.32) / 0.68));
+      if (head - tail < 0.04) return;
+      const s = back(clamp(t / 0.05)) * (1 - tail * 0.85);
+      const x0 = x - w * 0.68;
+      const y0 = y + 46 * sc;
+      const x1 = x + w * 0.66;
+      const y1 = y - 28 * sc;
+      const blade = new Path2D();
+      blade.moveTo(x0, y0);
+      blade.quadraticCurveTo(x + w * 0.14, y + 66 * sc, x1, y1);
+      blade.quadraticCurveTo(x + w * 0.04, y + 36 * sc, x0, y0);
+      blade.closePath();
+      g.save();
+      g.translate(0, 4.5 * sc * s);
+      g.fillStyle = P.accent;
+      g.fill(blade);
+      g.restore();
+      g.fillStyle = P.shade;
+      g.fill(blade);
+      g.save();
+      g.clip(blade);
+      g.translate(-4 * sc, -6 * sc);
+      g.fillStyle = P.fill;
+      g.fill(blade);
+      g.restore();
+      g.strokeStyle = P.ink;
+      g.lineWidth = 2.8 * Math.max(0.6, sc) * s;
+      g.stroke(blade);
+    });
+  }
+
+  return { puff, shards, ticks, sfx, kira, burst, brakeDust, smokeRing, seamSlash };
 }
 
 export type Fx = ReturnType<typeof createFx>;

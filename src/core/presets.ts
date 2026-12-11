@@ -12,10 +12,12 @@ export interface Caret {
   bottom: number;
 }
 
-export type KeyKind = 'type' | 'delete' | 'enter';
+export type KeyKind = 'type' | 'delete' | 'enter' | 'paste' | 'cut';
 
 export interface Recipes {
   keystroke(c: Caret, kind: KeyKind): void;
+  /** Enter sent the text somewhere (a chat message, a search) instead of starting a new line */
+  send(c: Caret): void;
   /** a field got focus; (x, y) is the top-right corner of the field */
   focus(x: number, y: number): void;
 }
@@ -45,10 +47,18 @@ const LEVELS: Record<Intensity, {
   minGap: number;
   wordSize: [number, number];
   enterBurst: boolean;
+  /** size of the bigger, one-off moments (paste, cut, skid, send) */
+  moment: number;
 }> = {
-  normal: { dust: 1, kira: 0.3, shards: 0.25, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 60], enterBurst: true },
-  soft: { dust: 0.75, kira: 0.1, shards: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false },
+  normal: { dust: 1, kira: 0.3, shards: 0.25, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 60], enterBurst: true, moment: 1 },
+  soft: { dust: 0.75, kira: 0.1, shards: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false, moment: 0.8 },
 };
+
+/** Moments are things the user did on purpose, so their word may come sooner after another word than usual. */
+const MOMENT_GAP = 600;
+/** Backspace held down: this many deletes in a row, each within REPEAT_MS of the last, is a skid. */
+const SKID_AFTER = 7;
+const REPEAT_MS = 110;
 
 /**
  * Everything is thrown *up and away* from the line being typed, so the text you just wrote stays readable:
@@ -65,6 +75,12 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   let sinceWord = 0;
   let nextAt = rnd(every()[0], every()[1]);
   let lastWord = 0;
+  let lastDelete = 0;
+  let deletes = 0;
+
+  const momentWord = (c: Caret, name: string, size: number) => {
+    if (opts.words !== false && performance.now() - lastWord > MOMENT_GAP) word(c, name, size, 'hollow', 0.75);
+  };
 
   function word(c: Caret, name: string, size: number, style: WordStyle, life: number) {
     const h = size * 0.56; // lettering is ~520x290
@@ -91,9 +107,35 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
         return;
       }
 
+      if (kind === 'paste') {
+        // a chunk of text lands at once: a small impact and バシッ
+        if (L.enterBurst) fx.burst(c.x, c.top - 8, { r: 16, spikes: 9, life: 0.28 });
+        else fx.kira(c.x, c.top - 12, { r: 8, life: 0.45 });
+        fx.puff(c.x, c.top - 1, { size: 4.5 * L.dust, n: 3, vy: -30, life: 0.45 });
+        momentWord(c, 'bashi', 54 * L.moment);
+        return;
+      }
+      if (kind === 'cut') {
+        // a blade sweeps up through the air above the line (its lowest point stays above the text)
+        fx.seamSlash(c.x, c.top - 28, 96 * L.moment, { scale: 0.42 * L.moment, life: 0.24 });
+        momentWord(c, 'shu', 50 * L.moment);
+        return;
+      }
+
       // dust: from the top of the line, rising
       fx.puff(c.x, c.top - 1, { size: rnd(3.5, 5) * L.dust, n: 2, vy: -26 * L.dust, vx: rnd(-8, 8), life: 0.4 });
-      if (kind === 'delete') return;
+      if (kind === 'delete') {
+        const now = performance.now();
+        deletes = now - lastDelete < REPEAT_MS ? deletes + 1 : 1;
+        lastDelete = now;
+        if (deletes === SKID_AFTER) {
+          // Backspace held: the caret is sliding left, so the dust is left behind it, on the right, over the
+          // text that was just deleted. Once per hold.
+          fx.brakeDust(c.x + 6, c.top - 16, { dir: -1, scale: 0.5 * L.moment, life: 0.5 });
+          momentWord(c, 'kyu', 48 * L.moment);
+        }
+        return;
+      }
 
       if (Math.random() < L.kira) fx.kira(c.x + rnd(-6, 14), c.top - rnd(10, 20), { r: rnd(5, 8), life: 0.5 });
       if (Math.random() < L.shards) {
@@ -106,6 +148,13 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
       if (sinceWord >= Math.min(nextAt, every()[1]) && gapOk()) {
         word(c, pick(WORD_NAMES), rnd(L.wordSize[0], L.wordSize[1]), Math.random() < 0.5 ? 'hollow' : 'dotted', 0.8);
       }
+    },
+    send(c) {
+      const L = lv();
+      // the message takes off: a smoke ring rises from where the caret was, ドーン
+      if (L.enterBurst) fx.burst(c.x, c.top - 6, { r: 18, spikes: 11, life: 0.28 });
+      fx.smokeRing(c.x, c.top - 4, { r: 16, scale: 0.62 * L.moment, life: 0.8 });
+      momentWord(c, 'doon', 62 * L.moment);
     },
     focus(x, y) {
       const soft = opts.intensity === 'soft';

@@ -12,9 +12,10 @@ The fonts are not part of the browser or VS Code extensions.
 ## sakuga-vfx
 
 This project is inspired by, and ports parts of, [sakuga-vfx](https://github.com/finktheartist/sakuga-vfx)
-by Justin Finkelman: the effect drawing code (`puff`, `shards`, `ticks`, `kira`, `burst`, `sfx`, the spring), the two colour
-palettes ("Classic Paper" and "Manga Ink", in `src/core/tune.ts`) and the sound-effect lettering (`don`, `gogo`, `kachi`, `pon`, `shu`, `zuza`, in `src/core/words.ts`).
-The upstream README states that the lettering was generated with GPT Image and traced into paths.
+by Justin Finkelman: the effect drawing code (`puff`, `shards`, `ticks`, `kira`, `burst`, `sfx`, the spring, and from its v2 core
+`brakeDust`, `smokeRingWisp` and `seamSlash`), the two colour palettes ("Classic Paper" and "Manga Ink", in
+`src/core/tune.ts`) and the sound-effect lettering (`don`, `gogo`, `kachi`, `pon`, `shu`, `zuza`, `bashi`, `kyu`, `doon`, in `src/core/words.ts`).
+Upstream states that the lettering was painted with an image model and traced into paths.
 
 This project is not affiliated with or endorsed by sakuga-vfx or its author.
 

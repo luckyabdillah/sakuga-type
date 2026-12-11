@@ -19,6 +19,7 @@
     "zip:source": "node scripts/zip-source.mjs",
     "build:site": "node scripts/build-site.mjs",
     "og": "node scripts/make-og.mjs",
+    "words": "node scripts/import-words.mjs",
     "bump": "node scripts/bump.mjs",
     "release": "node scripts/release.mjs"
   },

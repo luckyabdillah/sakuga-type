@@ -1,6 +1,6 @@
 # Sakuga Type
 
-Manga-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type.
+Manga-style typing effects for every text field: dust, sparkles, flying crystal chips, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. In the browser, some moments get their own: pasting (バシッ), cutting (シュッ), holding Backspace (キュッ) and sending a message (ドーン).
 
 One codebase, three targets:
 

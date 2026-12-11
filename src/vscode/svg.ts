@@ -7,7 +7,7 @@
 
 import { rnd } from '../core/math';
 import { PALETTES, type Theme } from '../core/tune';
-import { WORDS } from '../core/words';
+import { RANDOM_WORDS, WORDS } from '../core/words';
 
 // The colours of the next sprites. Live bindings: setTheme() changes what every function below draws with.
 export let INK = PALETTES.lavender.ink;
@@ -33,7 +33,8 @@ export interface Sprite {
 }
 
 export type WordStyle = 'hollow' | 'dotted';
-export const WORD_NAMES = Object.keys(WORDS);
+/** the words picked at random while typing */
+export const WORD_NAMES: readonly string[] = RANDOM_WORDS;
 
 const f = (n: number) => +n.toFixed(2);
 
