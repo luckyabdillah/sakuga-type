@@ -33,6 +33,8 @@ export interface RecipeOptions {
   wordRate?: WordRate;
   /** show the Japanese words at all. Default true. */
   words?: boolean;
+  /** called with a word's name when it would sound (also when the word itself is not shown), and 'tick' per key */
+  sound?: (name: string) => void;
 }
 
 /**
@@ -86,18 +88,21 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   const combo = new Combo(() => opts.intensity ?? 'normal');
 
   /** `always`: show it even right after another word (only the Words setting can stop it) */
-  const momentWord = (c: Caret, name: string, size: number, always = false) => {
-    if (opts.words === false) return;
-    if (always || performance.now() - lastWord > MOMENT_GAP) word(c, name, size, 'hollow', 0.75);
+  const say = (name: string) => opts.sound?.(name);
+  /** `sound`: what it sounds like, when that is not the word itself */
+  const momentWord = (c: Caret, name: string, size: number, always = false, sound = name) => {
+    if (opts.words !== false && (always || performance.now() - lastWord > MOMENT_GAP)) word(c, name, size, 'hollow', 0.75, sound);
+    else say(sound); // a moment always sounds, even when its word is skipped
   };
 
-  function word(c: Caret, name: string, size: number, style: WordStyle, life: number) {
+  function word(c: Caret, name: string, size: number, style: WordStyle, life: number, sound = name) {
     const d = WORDS[name];
     const h = d ? (size * d[1]) / d[0] : size * 0.56; // most words are ~520x290, カタカタ is nearly square
     const x = Math.min(Math.max(c.x + size * 0.45 + 6, size / 2 + 6), innerWidth - size / 2 - 6);
     const above = c.top - h / 2 - 8;
     const y = above > h / 2 + 4 ? above : c.bottom + h / 2 + 8;
     fx.sfx(name, x, y, { size, rot: rnd(-0.16, 0.12), life, style });
+    say(sound);
     lastWord = performance.now();
     sinceWord = 0;
     nextAt = rnd(every()[0], every()[1]);
@@ -121,9 +126,11 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
         if (L.enterBurst) {
           fx.burst(c.x, c.top - 6, { r: 22, spikes: 11, life: 0.3 });
           if (opts.words !== false) word(c, 'don', 58, 'hollow', 0.8);
+          else say('don');
         } else {
           fx.ticks(c.x, c.top - 2, { dir: -Math.PI / 2, n: 3, r: 4, len: 11, fan: 0.5, life: 0.35 });
           if (opts.words !== false && gapOk()) word(c, 'don', L.wordSize[1], 'hollow', 0.7);
+          else say('don');
         }
         return;
       }
@@ -133,7 +140,7 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
         if (L.enterBurst) fx.burst(c.x, c.top - 8, { r: 16, spikes: 9, life: 0.28 });
         else fx.kira(c.x, c.top - 12, { r: 8, life: 0.45 });
         fx.puff(c.x, c.top - 1, { size: 4.5 * L.dust, n: 3, vy: -30, life: 0.45 });
-        momentWord(c, 'bashi', 54 * L.moment);
+        momentWord(c, 'bashi', 54 * L.moment, false, 'pon'); // バシッ on screen, a pop in the ear
         return;
       }
       if (kind === 'cut') {
@@ -144,6 +151,7 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
       }
 
       const now = performance.now();
+      say('tick');
       if (kind === 'delete') combo.keep(now);
       const step = kind === 'delete' ? { tier: combo.tier(), milestone: null } : combo.hit(now);
       const heat = step.tier; // 0, 1 or 2: the faster the run, the hotter the effects

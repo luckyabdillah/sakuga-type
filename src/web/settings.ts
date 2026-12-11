@@ -12,6 +12,12 @@ export interface Settings {
   /** the Japanese sound-effect words */
   words: boolean;
   wordRate: WordRate;
+  /** sound effects: off unless the user turns them on */
+  sound: boolean;
+  /** a soft click on every key (only with sound on) */
+  ticks: boolean;
+  /** 0..1 */
+  volume: number;
 }
 
 export const DEFAULTS: Settings = {
@@ -21,6 +27,9 @@ export const DEFAULTS: Settings = {
   theme: 'lavender',
   words: true,
   wordRate: 'sometimes',
+  sound: false,
+  ticks: false,
+  volume: 0.6,
 };
 
 /** Stored settings may come from an older version or be hand-edited: fill gaps and drop unknown values. */
@@ -33,6 +42,9 @@ function normalize(raw: Partial<Settings> | undefined): Settings {
     theme: isTheme(s.theme) ? s.theme : DEFAULTS.theme,
     words: s.words !== false,
     wordRate: isWordRate(s.wordRate) ? s.wordRate : DEFAULTS.wordRate,
+    sound: s.sound === true,
+    ticks: s.ticks === true,
+    volume: typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1 ? s.volume : DEFAULTS.volume,
   };
 }
 

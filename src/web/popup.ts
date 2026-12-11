@@ -1,3 +1,4 @@
+import { Sound } from '../core/sound';
 import { isIntensity, isTheme, isWordRate } from '../core/tune';
 import { isActive, loadSettings, saveSettings, type Settings } from './settings';
 
@@ -23,6 +24,16 @@ async function main() {
   const hostEl = $('host');
   const words = $<HTMLInputElement>('words');
   const rateRow = $<HTMLFieldSetElement>('rate-row');
+  const soundBox = $<HTMLInputElement>('sound');
+  const soundOpts = $<HTMLFieldSetElement>('sound-opts');
+  const ticks = $<HTMLInputElement>('ticks');
+  const volume = $<HTMLInputElement>('volume');
+  // the popup plays a short pop when sound is turned on or the volume is set, so the level can be judged here
+  const preview = new Sound();
+  const pop = () => {
+    preview.volume = settings.volume;
+    preview.play('pon', true);
+  };
   const radios = (name: string) => [...document.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
 
   const render = () => {
@@ -40,6 +51,10 @@ async function main() {
     words.checked = settings.words;
     for (const r of radios('rate')) r.checked = r.value === settings.wordRate;
     rateRow.disabled = !settings.words;
+    soundBox.checked = settings.sound;
+    ticks.checked = settings.ticks;
+    volume.value = String(Math.round(settings.volume * 100));
+    soundOpts.disabled = !settings.sound;
     document.body.classList.toggle('off', !host ? !settings.enabled : !isActive(settings, host));
   };
 
@@ -79,6 +94,22 @@ async function main() {
       await saveSettings(settings);
     });
   }
+
+  soundBox.addEventListener('change', async () => {
+    settings.sound = soundBox.checked;
+    if (settings.sound) pop();
+    await saveSettings(settings);
+    render();
+  });
+  ticks.addEventListener('change', async () => {
+    settings.ticks = ticks.checked;
+    await saveSettings(settings);
+  });
+  volume.addEventListener('change', async () => {
+    settings.volume = Number(volume.value) / 100;
+    pop();
+    await saveSettings(settings);
+  });
 
   render();
 }

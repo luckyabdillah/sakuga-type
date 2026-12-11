@@ -3,13 +3,22 @@
 import { Engine } from '../src/core/engine';
 import { createFx, setTheme } from '../src/core/fx';
 import { sakugaRecipes, type RecipeOptions } from '../src/core/presets';
+import { Sound } from '../src/core/sound';
 import { isIntensity, isTheme, isWordRate } from '../src/core/tune';
 import { WORDS } from '../src/core/words';
 import { attach } from '../src/web/attach';
 
 // ───────── playground ─────────
 // Same engine, same recipes, same event wiring as the extension. The options object is read live, so the controls just edit it.
-const opts: RecipeOptions = { wordRate: 'often', words: true }; // the playground shows off a little
+const sound = new Sound();
+let ticks = false;
+const opts: RecipeOptions = {
+  wordRate: 'often', // the playground shows off a little
+  words: true,
+  sound: (name) => {
+    if (name !== 'tick' || ticks) sound.play(name);
+  },
+};
 const engine = new Engine();
 attach(engine, sakugaRecipes(createFx(engine), opts));
 
@@ -29,6 +38,23 @@ for (const r of document.querySelectorAll<HTMLInputElement>('input[name="freq"]'
     if (r.checked && isWordRate(r.value)) opts.wordRate = r.value;
   });
 }
+// sound (prototype: only here, not in the extension yet)
+const soundBox = $<HTMLInputElement>('opt-sound');
+const ticksBox = $<HTMLInputElement>('opt-ticks');
+const vol = $<HTMLInputElement>('opt-vol');
+soundBox?.addEventListener('change', () => {
+  sound.enabled = soundBox.checked;
+});
+ticksBox?.addEventListener('change', () => {
+  ticks = ticksBox.checked;
+});
+vol?.addEventListener('input', () => {
+  sound.volume = Number(vol.value) / 100;
+});
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sound]')) {
+  b.addEventListener('click', () => sound.play(b.dataset.sound ?? '', true));
+}
+
 for (const r of document.querySelectorAll<HTMLInputElement>('input[name="strength"]')) {
   r.addEventListener('change', () => {
     if (r.checked && isIntensity(r.value)) opts.intensity = r.value;

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sakuga Type: manga typing effects for VS Code, Chrome and Firefox</title>
-  <meta name="description" content="Manga-style dust, sparkles and Japanese onomatopoeia that float up from your cursor as you type. All visual, no sound. For VS Code, Chrome and Firefox.">
+  <meta name="description" content="Manga-style dust, sparkles and Japanese onomatopoeia that float up from your cursor as you type. Silent unless you turn sound on. For VS Code, Chrome and Firefox.">
   <!-- Tells the browser extension this page runs the effects itself, so they are not drawn twice. -->
   <meta name="sakuga-type-site" content="1">
   <meta property="og:type" content="website">
@@ -36,7 +36,7 @@
     <section class="hero">
       <div class="hero-text">
         <h1>Type like you're in a <span class="mark">manga panel.</span></h1>
-        <p class="lead">Sakuga Type adds manga-style dust, sparkles and the odd ポン! to the text you type, in VS Code, Chrome and Firefox. It is all visual, with no sound, and it stays out of the way of what you are writing.</p>
+        <p class="lead">Sakuga Type adds manga-style dust, sparkles and the odd ポン! to the text you type, in VS Code, Chrome and Firefox. It stays silent unless you turn sound on (in the browser), and it stays out of the way of what you are writing.</p>
         <ul class="cta">
           <li><a class="btn" href="https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type">Get it for VS Code</a></li>
           <li><a class="btn ghost" href="#install">Chrome and Firefox</a></li>
@@ -86,6 +86,27 @@
             <label><input type="radio" name="look" value="ink"><span>Ink</span></label>
           </div>
         </div>
+        <div class="sound" role="group" aria-label="Sound">
+          <div class="controls">
+            <label class="check"><input type="checkbox" id="opt-sound"> Sound</label>
+            <label class="check"><input type="checkbox" id="opt-ticks"> Key ticks</label>
+            <label class="vol">Volume <input type="range" id="opt-vol" min="0" max="100" value="60"></label>
+          </div>
+          <div class="board" aria-label="Hear each sound">
+            <button type="button" data-sound="don">ドン</button>
+            <button type="button" data-sound="doon">ドーン</button>
+            <button type="button" data-sound="dododo">ドドド</button>
+            <button type="button" data-sound="bashi">バシッ</button>
+            <button type="button" data-sound="shu">シュッ</button>
+            <button type="button" data-sound="kyu">キュッ</button>
+            <button type="button" data-sound="kachi">カチッ</button>
+            <button type="button" data-sound="pon">ポン</button>
+            <button type="button" data-sound="zuza">ズザッ</button>
+            <button type="button" data-sound="gogo">ゴゴゴゴ</button>
+            <button type="button" data-sound="katakata">カタカタ</button>
+            <button type="button" data-sound="tick">tick</button>
+          </div>
+        </div>
         <p class="note">Paste, cut, hold Backspace, or press Enter in the one-line box to send. This is the extension's own code, with the same options as its toolbar menu.</p>
       </div>
     </section>
@@ -99,7 +120,7 @@
         </article>
         <article class="card">
           <h3>Now and then, a word</h3>
-          <p>ポン, ドン, ズザッ, カチッ&hellip; Japanese onomatopoeia, the written sound effects of manga, pop up every so often. Nothing is played: it is all drawn. Some moments have their own: paste for バシッ, hold Backspace for キュッ, send a message for ドーン. Keep typing fast and the combo climbs: カタカタ, then ドドド!!</p>
+          <p>ポン, ドン, ズザッ, カチッ&hellip; Japanese onomatopoeia, the written sound effects of manga, pop up every so often. They are drawn, and in the browser you can also hear them if you turn sound on. Some moments have their own: paste for バシッ, hold Backspace for キュッ, send a message for ドーン. Keep typing fast and the combo climbs: カタカタ, then ドドド!!</p>
         </article>
         <article class="card">
           <h3>Never in your way</h3>

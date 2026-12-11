@@ -3,6 +3,7 @@
 import { Engine } from '../core/engine';
 import { createFx, setTheme } from '../core/fx';
 import { sakugaRecipes, type RecipeOptions } from '../core/presets';
+import { Sound } from '../core/sound';
 import { attach } from './attach';
 import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type Settings } from './settings';
 
@@ -16,7 +17,14 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
   if (document.querySelector('meta[name="sakuga-type-site"]')) return;
 
   const engine = new Engine();
-  const opts: RecipeOptions = {};
+  // Sound needs a key press first (browser autoplay rules); recipes only run on typing, so that always holds.
+  const sound = new Sound();
+  let ticks = false;
+  const opts: RecipeOptions = {
+    sound: (name) => {
+      if (name !== 'tick' || ticks) sound.play(name);
+    },
+  };
   const recipes = sakugaRecipes(createFx(engine), opts);
   const host = settingsHost();
 
@@ -26,6 +34,9 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
     opts.words = s.words;
     opts.wordRate = s.wordRate;
     setTheme(s.theme);
+    sound.enabled = s.sound;
+    sound.volume = s.volume;
+    ticks = s.ticks;
     if (!engine.enabled) engine.clear();
   };
   apply(DEFAULTS);
