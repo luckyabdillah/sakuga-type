@@ -78,6 +78,10 @@ section { padding: 56px 0; }
 .top nav a { text-decoration: none; }
 .top nav a:hover { text-decoration: underline; }
 .top nav .gh { border: var(--bw) solid var(--ink); border-radius: 999px; padding: 3px 14px; background: var(--card); }
+/* hover like the pink buttons ("Get it for VS Code"): pink fill, ink text, no underline, no shadow */
+.top nav .gh { transition: background-color .12s; }
+.top nav .gh:hover { background: var(--pink); color: var(--ink); text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .top nav .gh { transition: none; } }
 @media (max-width: 640px) { .top nav a:not(.gh) { display: none; } }
 
 /* hero */
