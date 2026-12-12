@@ -44,7 +44,11 @@ async function main() {
       site.disabled = !settings.enabled;
       siteRow.classList.toggle('locked', site.disabled);
     } else {
-      siteRow.hidden = true;
+      // tabs like chrome://, the new tab page or file:// have no site to switch, and effects never run there
+      hostEl.textContent = 'Not available on this page';
+      site.checked = false;
+      site.disabled = true;
+      siteRow.classList.add('locked');
     }
     for (const r of radios('intensity')) r.checked = r.value === settings.intensity;
     for (const r of radios('theme')) r.checked = r.value === settings.theme;
