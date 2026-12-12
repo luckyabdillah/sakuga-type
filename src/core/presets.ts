@@ -33,6 +33,8 @@ export interface RecipeOptions {
   wordRate?: WordRate;
   /** show the Japanese words at all. Default true. */
   words?: boolean;
+  /** width of the area effects are drawn in, px. Default: the window (innerWidth). */
+  viewWidth?: () => number;
   /** called with a word's name when it would sound (also when the word itself is not shown), and 'tick' per key */
   sound?: (name: string) => void;
 }
@@ -98,7 +100,8 @@ export function sakugaRecipes(fx: Fx, opts: RecipeOptions = {}): Recipes {
   function word(c: Caret, name: string, size: number, style: WordStyle, life: number, sound = name) {
     const d = WORDS[name];
     const h = d ? (size * d[1]) / d[0] : size * 0.56; // most words are ~520x290, カタカタ is nearly square
-    const x = Math.min(Math.max(c.x + size * 0.45 + 6, size / 2 + 6), innerWidth - size / 2 - 6);
+    const vw = opts.viewWidth ? opts.viewWidth() : innerWidth;
+    const x = Math.min(Math.max(c.x + size * 0.45 + 6, size / 2 + 6), vw - size / 2 - 6);
     const above = c.top - h / 2 - 8;
     const y = above > h / 2 + 4 ? above : c.bottom + h / 2 + 8;
     fx.sfx(name, x, y, { size, rot: rnd(-0.16, 0.12), life, style });

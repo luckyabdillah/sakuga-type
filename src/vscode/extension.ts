@@ -1,16 +1,12 @@
 import * as vscode from 'vscode';
-import { Combo } from '../core/combo';
-import { rnd } from '../core/math';
-import { WORD_RATE_FACTOR, isIntensity, isTheme, isWordRate, type Intensity, type Theme, type WordRate } from '../core/tune';
-import { Spawner, type Placement } from './effects';
-import * as svg from './svg';
-
-type Kind = 'type' | 'delete' | 'enter';
+import { setTheme } from '../core/fx';
+import type { Caret, KeyKind, RecipeOptions } from '../core/presets';
+import { isIntensity, isTheme, isWordRate, type Intensity, type Theme, type WordRate } from '../core/tune';
+import { Spawner } from './effects';
+import { createStudio } from './studio';
 
 // Only decorate real code editors. Output channels, the debug console, etc. also fire document changes.
 const SCHEMES = new Set(['file', 'untitled', 'vscode-remote', 'vscode-vfs', 'vscode-notebook-cell']);
-
-const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 
 interface Config {
   enabled: boolean;
@@ -34,13 +30,6 @@ function readConfig(): Config {
   };
 }
 
-/** Same intent as the browser levels (src/core/presets.ts): soft = same look, less of everything. */
-const LEVELS = {
-  // heat: per combo tier, extra chance of chips and of glints
-  normal: { shards: 0.45, kira: 0.5, smallBurst: 0.1, wordEvery: [9, 15], minGap: 1400, wordSize: [46, 58], enterBurst: true, heat: [0.12, 0.15] },
-  soft: { shards: 0, kira: 0.15, smallBurst: 0, wordEvery: [20, 32], minGap: 3500, wordSize: [40, 48], enterBurst: false, heat: [0, 0.05] },
-} as const;
-
 /** Monaco's line height: 0 = automatic (a ratio of the font size), < 8 = a multiplier, otherwise pixels. */
 function lineHeightOf(doc: vscode.TextDocument): number {
   const c = vscode.workspace.getConfiguration('editor', doc.uri);
@@ -50,104 +39,54 @@ function lineHeightOf(doc: vscode.TextDocument): number {
   return lh < 8 ? Math.round(lh * fontSize) : lh;
 }
 
+// an auto-closed pair is typed as both characters at once, with the caret between them
+const PAIRS = new Set(['()', '[]', '{}', '<>', '""', "''", '``']);
+
 /** Where is the caret after this change was applied? */
 function caretAfter(change: vscode.TextDocumentContentChangeEvent): vscode.Position {
   const lines = change.text.split(/\r\n|\r|\n/);
   const start = change.range.start;
-  return lines.length > 1
-    ? new vscode.Position(start.line + lines.length - 1, lines[lines.length - 1].length)
-    : new vscode.Position(start.line, start.character + change.text.length);
+  if (lines.length > 1) return new vscode.Position(start.line + lines.length - 1, lines[lines.length - 1].length);
+  const typed = PAIRS.has(change.text) ? 1 : change.text.length;
+  return new vscode.Position(start.line, start.character + typed);
 }
 
-function kindOf(change: vscode.TextDocumentContentChangeEvent): Kind | null {
+function kindOf(change: vscode.TextDocumentContentChangeEvent): KeyKind | null {
   if (change.text === '') return change.rangeLength > 0 && change.rangeLength <= 2 ? 'delete' : null;
   if (/^(\r\n|\r|\n)/.test(change.text)) return 'enter'; // newline + auto-indent
-  return change.text.length <= 2 ? 'type' : null; // 1-2 chars: a key press (2 = auto-closed bracket). Longer = paste/snippet/format.
+  return change.text.length <= 2 ? 'type' : null; // 1-2 chars: a key press (2 = auto-closed pair). Longer = paste/snippet/format.
 }
+
+/**
+ * The recipes place effects around a caret, in px. Here the caret is drawn far from 0 on the x axis, so the browser's
+ * "keep words inside the window" clamp never moves anything (VS Code does not tell us where the caret is in px), and
+ * at its real distance from the top of the editor on the y axis, so words still drop below the line near the top.
+ */
+const X0 = 10000;
 
 export function activate(context: vscode.ExtensionContext): void {
   const spawner = new Spawner();
   let cfg = readConfig();
-  svg.setTheme(cfg.theme);
-  const lv = () => LEVELS[cfg.intensity];
-  // keystrokes between words and the shortest time between them, after the word rate
-  const every = (): [number, number] => {
-    const k = WORD_RATE_FACTOR[cfg.wordRate];
-    const [a, b] = lv().wordEvery;
-    return [Math.max(2, Math.round(a * k)), Math.max(3, Math.round(b * k))];
+  setTheme(cfg.theme);
+
+  const opts: RecipeOptions = { viewWidth: () => X0 * 2 };
+  const applyConfig = () => {
+    opts.intensity = cfg.intensity;
+    opts.words = cfg.words;
+    opts.wordRate = cfg.wordRate;
+    setTheme(cfg.theme);
   };
-  const minGap = () => lv().minGap * WORD_RATE_FACTOR[cfg.wordRate];
+  applyConfig();
+  const studio = createStudio(opts);
 
-  // ── the recipe: same rules as the browser build ──────────────────────────────────────────────
-  // Everything is thrown up and away from the line being typed so the text stays readable.
-  let sinceWord = 0;
-  let nextAt = rnd(9, 15);
-  let lastWord = 0;
-  const combo = new Combo(() => cfg.intensity);
-
-  // Tallest sprite is ~50px. If the line has less room than that above it (the first lines of the editor),
-  // everything is placed below the line and falls instead of rising, so nothing is clipped by the editor's top edge.
-  const NEED = 52;
-
-  const play = (editor: vscode.TextEditor, at: vscode.Position, kind: Kind) => {
+  const play = (editor: vscode.TextEditor, at: vscode.Position, kind: KeyKind) => {
     const lineHeight = lineHeightOf(editor.document);
     const first = editor.visibleRanges[0]?.start.line ?? 0;
-    const down = (at.line - first) * lineHeight < NEED;
-    const base: Placement = { lineHeight, above: !down };
-
-    const word = (name: string, size: number, style: svg.WordStyle) => {
-      const s = svg.word(name, { style, size, rot: Math.round(rnd(-9, 6)) });
-      if (!s) return;
-      // lettering floats to the upper right of the caret, never on the line
-      spawner.spawn(editor, at, s, { ...base, dx: 8, away: 2 });
-      spawner.spawn(editor, at, svg.ticks({ down }), { ...base, dx: -22 });
-      lastWord = Date.now();
-      sinceWord = 0;
-      nextAt = rnd(every()[0], every()[1]);
-    };
-    const L = lv();
-    const gapOk = () => Date.now() - lastWord > minGap();
-
-    if (kind !== 'type') combo.keep(Date.now()); // Enter and deletes keep a run alive without adding to it
-
-    if (kind === 'enter') {
-      if (L.enterBurst) {
-        // `at` is on the NEW line; the burst belongs to the line we just finished typing
-        const prevLine = Math.max(0, at.line - 1);
-        const prevDown = (prevLine - first) * lineHeight < 62;
-        spawner.spawn(editor, new vscode.Position(prevLine, 0), svg.burst(), { ...base, above: !prevDown, dx: 6 });
-        if (cfg.words) word('don', 56, 'hollow');
-      } else if (cfg.words && gapOk()) {
-        word('don', L.wordSize[1], 'hollow');
-      }
-      return;
-    }
-
-    if (kind === 'delete') {
-      spawner.spawn(editor, at, svg.dust({ down }), base);
-      return;
-    }
-
-    const step = combo.hit(Date.now());
-    const heat = step.tier;
-    const chips = Math.random() < L.shards + L.heat[0] * heat;
-    spawner.spawn(editor, at, svg.dust({ down, shards: chips, kira: Math.random() < L.kira + L.heat[1] * heat }), base);
-
-    if (step.milestone) {
-      // combo milestone: カタカタ once the run warms up, ドドド!! with an impact when it is flying
-      if (step.milestone === 'dododo' && L.enterBurst) spawner.spawn(editor, at, svg.burst({ r: 18 }), { ...base, away: 2 });
-      if (cfg.words && Date.now() - lastWord > 600) word(step.milestone, step.milestone === 'katakata' ? 50 : 58, 'hollow');
-      return;
-    }
-
-    if (Math.random() < L.smallBurst) spawner.spawn(editor, at, svg.burst({ r: 14 }), { ...base, away: 2 });
-
-    if (cfg.words) {
-      sinceWord++;
-      if (sinceWord >= Math.min(nextAt, every()[1]) && gapOk()) {
-        word(pick(svg.WORD_NAMES), rnd(L.wordSize[0], L.wordSize[1]), Math.random() < 0.5 ? 'hollow' : 'dotted');
-      }
-    }
+    const top = Math.max(0, at.line - first) * lineHeight;
+    const caret: Caret = { x: X0, top, bottom: top + lineHeight };
+    studio.recipes.keystroke(caret, kind);
+    const sprite = studio.take();
+    if (sprite) spawner.spawn(editor, at, sprite, { left: sprite.x - X0, top: sprite.y - top });
   };
 
   // ── events ───────────────────────────────────────────────────────────────────────────────────
@@ -174,7 +113,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('sakugaType')) return;
       cfg = readConfig();
-      svg.setTheme(cfg.theme);
+      applyConfig();
       if (!cfg.enabled) spawner.clear();
       refreshStatus();
     }),

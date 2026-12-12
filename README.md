@@ -21,14 +21,14 @@ Sakuga Type is an independent project. It is **not affiliated with or endorsed b
 ## How it works
 
 - **Browsers.** A content script listens for `input` events on the whole page and draws on one shared, `pointer-events: none` canvas that exists only while an effect is playing. The caret position comes from a mirror element for `<input>`/`<textarea>` (measured one frame after the key, so scrolled textareas are right) and from the `Selection` range for `contenteditable`.
-- **VS Code.** Extensions cannot draw over the editor, so each effect is an animated SVG attached to the caret through the Decorations API (`after.contentIconPath`) and removed when its animation ends. A bit of CSS passed through `textDecoration` (`position: absolute`) keeps it out of the text flow. This trick is widely used but is not an official API, so it may need adjusting for future VS Code versions. On the first few lines of the editor, where there is no room above, effects fall downwards instead of rising.
+- **VS Code.** Extensions cannot draw over the editor, but they can attach an image to the caret through the Decorations API (`after.contentIconPath`). So VS Code runs the *same* effect and recipe code as the browser, against a recording stand-in for the canvas (`src/vscode/canvas-svg.ts`) that writes each frame as SVG instead of pixels. One keystroke becomes one animated SVG (30 frames a second, each shown by a CSS animation), cropped to what was drawn and placed where the browser would have drawn it. A bit of CSS passed through `textDecoration` (`position: absolute`) keeps it out of the text flow. This trick is widely used but is not an official API, so it may need adjusting for future VS Code versions. Near the top of the editor, where there is no room above, words drop below the line, as in the browser.
 
 ## Project layout
 
 ```
 src/core/     effect engine for browsers: canvas, spring, effects, lettering paths, "recipes" (what happens on a key)
 src/web/      browser extension: content script, caret detection, field detection, settings, popup
-src/vscode/   VS Code extension: SVG sprites, decoration spawner, events and settings
+src/vscode/   VS Code extension: canvas-to-SVG recorder, decoration spawner, events and settings
 public/       popup.html and icons (icons are generated, see below)
 scripts/      build scripts (browsers, VS Code), icon generator
 site/         landing page (static; its demo runs the same effect code as the extension)

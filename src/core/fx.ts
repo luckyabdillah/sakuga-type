@@ -184,14 +184,26 @@ export interface BurstOpts {
   life?: number;
 }
 
-export function createFx(engine: Engine) {
+/** A baked word: anything with a size that the context's drawImage accepts (a canvas in the browser). */
+export type BakedWord = { width: number; height: number };
+
+export interface FxHooks {
+  /**
+   * Paint a word once, for drawImage to draw on every frame. Default: a canvas (browser). VS Code draws effects as
+   * SVG and passes its own. `fill` is the letter colour, `edge` the outline, `dots` screentone letters.
+   */
+  bake?: (name: string, fill: string, edge: string, dots: boolean) => BakedWord | null;
+}
+
+export function createFx(engine: Pick<Engine, 'add'>, hooks: FxHooks = {}) {
   const add = engine.add.bind(engine);
+  const bakeWord = hooks.bake ?? bake;
 
   /** A word lands a size too big and wobbles while it stays. `size` is its width in px. */
   function sfx(name: string, x: number, y: number, { size = 64, rot = -0.14, life = 0.95, style = 'hollow' }: SfxOpts = {}) {
     const d = WORDS[name];
     const st = styleOf(style);
-    const c = d && bake(name, st.col ?? P.ink, st.edge, !!st.dots);
+    const c = d && bakeWord(name, st.col ?? P.ink, st.edge, !!st.dots);
     if (!d || !c) return;
     const s = new Spring(0.2, 520, 17);
     s.to = 1;
@@ -202,7 +214,7 @@ export function createFx(engine: Engine) {
       lastT = t;
       g.translate(x + Math.sin(t * 31) * 0.8, y + Math.cos(t * 27) * 0.8);
       g.rotate(rot + Math.sin(t * 6) * 0.03);
-      g.drawImage(c, (-c.width / 2) * sc, (-c.height / 2) * sc, c.width * sc, c.height * sc);
+      g.drawImage(c as CanvasImageSource, (-c.width / 2) * sc, (-c.height / 2) * sc, c.width * sc, c.height * sc);
     });
   }
 
