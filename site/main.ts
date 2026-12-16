@@ -44,6 +44,7 @@ const ticksBox = $<HTMLInputElement>('opt-ticks');
 const vol = $<HTMLInputElement>('opt-vol');
 soundBox?.addEventListener('change', () => {
   sound.enabled = soundBox.checked;
+  if (sound.enabled) sound.unlock(); // still inside the tap: on iOS that is when audio may start
 });
 ticksBox?.addEventListener('change', () => {
   ticks = ticksBox.checked;

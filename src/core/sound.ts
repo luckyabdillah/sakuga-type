@@ -42,6 +42,31 @@ export class Sound {
   private out: GainNode | null = null;
   private last = new Map<SoundName, number>();
 
+  constructor() {
+    if (typeof document === 'undefined') return;
+    // Sounds play a frame after an `input` event, which is not a user gesture. Chrome remembers that the page was used
+    // and lets audio start anyway; Safari (iOS above all) only starts or resumes audio inside the tap or key press
+    // itself, so audio is woken up here, on every real gesture while sound is on. Cheap once audio is running.
+    const wake = (e: Event) => {
+      if (e.isTrusted && this.enabled) this.unlock();
+    };
+    for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+      document.addEventListener(type, wake, { capture: true, passive: true });
+    }
+  }
+
+  /** Start (or restart, after iOS interrupted it) audio. Only works when called inside a tap, click or key press. */
+  unlock(): void {
+    const ctx = this.context();
+    if (!ctx || ctx.state === 'running') return;
+    ctx.resume().catch(() => {});
+    // older iOS Safari also wants a sound started inside the gesture: one silent sample is enough
+    const s = ctx.createBufferSource();
+    s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    s.connect(ctx.destination);
+    s.start();
+  }
+
   /** Play a sound by name. Unknown names are ignored, so any word can be passed in. `force` plays it even when
    *  sound is off (a preview button). */
   play(name: string, force = false): void {
