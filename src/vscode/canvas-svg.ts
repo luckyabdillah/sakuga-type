@@ -393,7 +393,7 @@ export function renderEffects(effects: Effect[]): Sprite | null {
       }
       g.restore();
     }
-    if (g.els.length) out.push(`<g class="f" style="animation-delay:${n2(i / FPS)}s">${g.els.join('')}</g>`);
+    if (g.els.length) out.push(`<g class="f" style="animation-delay:${Math.round((i * 1000) / FPS)}ms">${g.els.join('')}</g>`);
   }
   const b = g.box;
   if (!out.length || isEmpty(b)) return null;
@@ -401,8 +401,9 @@ export function renderEffects(effects: Effect[]): Sprite | null {
   const y = Math.floor(b.y0) - 1;
   const w = Math.ceil(b.x1) + 1 - x;
   const h = Math.ceil(b.y1) + 1 - y;
-  // each frame is visible for exactly one frame's time; before and after its turn it is hidden
-  const css = `.f{visibility:hidden;animation:v ${n2(1 / FPS + 0.002)}s linear 1}@keyframes v{from,to{visibility:visible}}`;
+  // each frame is visible for one frame's time (plus 2 ms, so no gap opens between two frames); hidden before and after.
+  // Times are whole ms, not n2(): rounded to a tenth of a second, 1/30 s becomes 0 s and no frame would ever show.
+  const css = `.f{visibility:hidden;animation:v ${Math.ceil(1000 / FPS) + 2}ms linear 1}@keyframes v{from,to{visibility:visible}}`;
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" stroke-linejoin="round" stroke-linecap="round">` +
     `<style>${css}</style>${defs}${out.join('')}</svg>`;
