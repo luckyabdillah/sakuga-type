@@ -51,10 +51,29 @@ function caretAfter(change: vscode.TextDocumentContentChangeEvent): vscode.Posit
   return new vscode.Position(start.line, start.character + typed);
 }
 
-function kindOf(change: vscode.TextDocumentContentChangeEvent): KeyKind | null {
-  if (change.text === '') return change.rangeLength > 0 && change.rangeLength <= 2 ? 'delete' : null;
+function kindOf(change: vscode.TextDocumentContentChangeEvent): KeyKind | 'chunk' | null {
+  if (change.text === '') return change.rangeLength <= 0 ? null : change.rangeLength <= 2 ? 'delete' : 'chunk';
   if (/^(\r\n|\r|\n)/.test(change.text)) return 'enter'; // newline + auto-indent
-  return change.text.length <= 2 ? 'type' : null; // 1-2 chars: a key press (2 = auto-closed pair). Longer = paste/snippet/format.
+  return change.text.length <= 2 ? 'type' : 'chunk'; // 1-2 chars: a key press (2 = auto-closed pair)
+}
+
+const squash = (s: string) => s.replace(/\s+/g, '');
+const newlines = (s: string) => s.split('\n').length - 1;
+
+/**
+ * A bigger edit is a paste or a cut only when it matches the clipboard. VS Code does not say where an edit came from,
+ * and the same kind of edit also comes from a snippet, a completion, a formatter or deleting a selection.
+ */
+async function chunkKind(change: vscode.TextDocumentContentChangeEvent): Promise<KeyKind | null> {
+  const clip = await vscode.env.clipboard.readText();
+  if (!clip) return null;
+  if (change.text === '') {
+    // a cut: what was removed is on the clipboard. Only its length is known here, and line ends may be \r\n on
+    // one side and \n on the other, so allow one character per line of difference.
+    return Math.abs(clip.length - change.rangeLength) <= newlines(clip) ? 'cut' : null;
+  }
+  // a paste: VS Code may re-indent pasted lines, so compare without whitespace
+  return change.text === clip || squash(change.text) === squash(clip) ? 'paste' : null;
 }
 
 /**
@@ -107,7 +126,14 @@ export function activate(context: vscode.ExtensionContext): void {
       const change = e.contentChanges[0];
       const kind = kindOf(change);
       if (!kind) return;
-      play(editor, caretAfter(change), kind);
+      const at = caretAfter(change);
+      if (kind !== 'chunk') return play(editor, at, kind);
+      chunkKind(change).then(
+        (k) => {
+          if (k && cfg.enabled && vscode.window.activeTextEditor === editor) play(editor, at, k);
+        },
+        () => {},
+      );
     }),
 
     vscode.workspace.onDidChangeConfiguration((e) => {
