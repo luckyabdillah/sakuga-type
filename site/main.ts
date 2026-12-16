@@ -52,6 +52,10 @@ ticksBox?.addEventListener('change', () => {
 vol?.addEventListener('input', () => {
   sound.volume = Number(vol.value) / 100;
 });
+// iOS mutes web audio in Silent Mode (iPadOS reports itself as a Mac, but a Mac has no touch screen)
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const iosTip = $('ios-tip');
+if (iosTip) iosTip.hidden = !ios;
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sound]')) {
   b.addEventListener('click', () => sound.play(b.dataset.sound ?? '', true));
 }

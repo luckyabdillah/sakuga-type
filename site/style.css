@@ -193,6 +193,7 @@ a.btn:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--ink);
 /* sound prototype: its own strip under the options, with a board to hear each sound on its own */
 .sound { border-top: 2px dashed var(--soft); padding-top: 12px; margin-top: 4px; }
 .vol { display: inline-flex; align-items: center; gap: 10px; }
+.tip { font-size: 0.84rem; margin: 0 0 12px; padding: 6px 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; box-shadow: 2px 3px 0 var(--soft); }
 .vol input { width: 120px; accent-color: var(--pink); }
 .board { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
 .board button {
