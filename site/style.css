@@ -85,12 +85,12 @@ section { padding: 56px 0; }
 @media (max-width: 640px) { .top nav a:not(.gh) { display: none; } }
 
 /* hero */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 36px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; padding-top: 8px; }
 /* the corner art sticks out 70px above the playground card: start the card low enough that it never reaches the header,
    however tall the card gets (align-items: center pushed a taller card up into it) */
-.hero-text { padding-top: 40px; }
-.playground { margin-top: 84px; }
-@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-text { padding-top: 0; } }
+.hero-text { padding-top: 96px; } /* puts its middle level with the middle of the card on the first tab */
+.playground { margin-top: 80px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } .hero-text { padding-top: 0; } }
 
 h1 { font-size: clamp(2.1rem, 4.8vw, 3.6rem); margin-bottom: 22px; }
 .mark { background: linear-gradient(transparent 60%, var(--soft) 60% 92%, transparent 92%); }
