@@ -2,6 +2,8 @@
 
 Manga-style typing effects in your editor, drawn by the same code as the browser version: dust, sparkles, and now and then a Japanese sound-effect word (ポン, ドン, ズザッ, カチッ…) pops up while you type. `Enter` gets a burst and a ドン, holding `Backspace` skids to a キュッ. Type fast without stopping and it builds a combo: カタカタ when it warms up, ドドド!! on long runs.
 
+![Sakuga Type effects while typing in VS Code](https://raw.githubusercontent.com/luckyabdillah/sakuga-type/main/assets/store/vscode-demo.gif)
+
 Everything is thrown *up and away* from the line you are typing, so your code stays readable.
 
 ## Settings
