@@ -26,7 +26,7 @@ const zen7 = loadFont('zen-maru-gothic', 'zen-maru-gothic-latin-700-normal.woff'
 const zen5 = loadFont('zen-maru-gothic', 'zen-maru-gothic-latin-500-normal.woff');
 
 const src = readFileSync(resolve(root, 'src/core/words.ts'), 'utf8');
-const WORDS = JSON.parse(src.slice(src.indexOf('= {') + 2, src.lastIndexOf(';')));
+const WORDS = JSON.parse(src.slice(src.indexOf('= {') + 2, src.indexOf('};', src.indexOf('= {')) + 1));
 
 // a spiked star centred at (cx, cy)
 function star(cx, cy, R, spikes, inner, turn = 0) {
@@ -109,3 +109,14 @@ mkdirSync(resolve(root, 'assets/store'), { recursive: true });
 const out = resolve(root, 'assets/store/og-image-1200x630.png');
 writeFileSync(out, new Resvg(svg).render().asPng());
 console.log('wrote', out, `(title size ${size}px)`);
+
+// Chrome Web Store marquee tile (1400x560): the same picture, scaled to the height and centred on a wider field.
+const [MW, MH] = [1400, 560];
+const k = MH / H;
+const marquee = svg
+  .replace(`width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"`, `width="${MW}" height="${MH}" viewBox="0 0 ${MW} ${MH}"`)
+  .replace(`<rect width="${W}" height="${H}" fill="${TILE}"/>`, `<rect width="${MW}" height="${MH}" fill="${TILE}"/>`)
+  .replace(`<rect width="${W}" height="${H}" fill="url(#bg)"/>`, `<rect width="${MW}" height="${MH}" fill="url(#bg)"/><g transform="translate(${((MW - W * k) / 2).toFixed(1)} 0) scale(${k.toFixed(4)})">`)
+  .replace('</svg>', '</g></svg>');
+writeFileSync(resolve(root, 'assets/store/promo-marquee-1400x560.png'), new Resvg(marquee).render().asPng());
+console.log('wrote marquee tile');
