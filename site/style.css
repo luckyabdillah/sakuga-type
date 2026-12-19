@@ -109,8 +109,8 @@ h1 { font-size: clamp(2.1rem, 4.8vw, 3.6rem); margin-bottom: 22px; }
 a.btn:hover { color: var(--ink); transform: translate(-1px, -1px); box-shadow: 5px 6px 0 var(--ink); }
 a.btn:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--ink); }
 .btn.ghost { background: var(--card); box-shadow: 4px 5px 0 var(--soft); }
-.btn.soon { background: var(--card); box-shadow: 4px 5px 0 var(--soft); cursor: default; }
 .btn small { font-size: 0.72rem; font-weight: 700; color: var(--dim); }
+.btn:not(.ghost) small { color: var(--ink); } /* the muted colour is unreadable on pink */
 @media (prefers-reduced-motion: reduce) { a.btn:hover, a.btn:active { transform: none; } }
 
 /* playground */
@@ -220,8 +220,8 @@ a.btn:active { transform: translate(2px, 3px); box-shadow: 2px 2px 0 var(--ink);
 .stores { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; padding: 0; margin: 22px 0 18px; }
 
 /* privacy + credit */
-.privacy, .credit { border-top: var(--bw) solid var(--ink); }
-.privacy p, .credit p { max-width: 46em; }
+.privacy, .credit, .support { border-top: var(--bw) solid var(--ink); }
+.privacy p, .credit p, .support p { max-width: 46em; }
 
 footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 28px 0 48px; border-top: var(--bw) solid var(--ink); font-size: 0.92rem; color: var(--dim); }
 footer span { font-weight: 700; color: var(--ink); }

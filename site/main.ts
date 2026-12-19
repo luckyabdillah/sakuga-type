@@ -52,6 +52,13 @@ ticksBox?.addEventListener('change', () => {
 vol?.addEventListener('input', () => {
   sound.volume = Number(vol.value) / 100;
 });
+// the hero's main button follows the visitor's browser; everything else (Edge, Brave...) can use the Chrome listing
+const getBrowser = $<HTMLAnchorElement>('get-browser');
+if (getBrowser && /Firefox|FxiOS/.test(navigator.userAgent)) {
+  getBrowser.href = 'https://addons.mozilla.org/en-US/firefox/addon/sakuga-type/';
+  getBrowser.textContent = 'Add to Firefox';
+}
+
 // iOS mutes web audio in Silent Mode (iPadOS reports itself as a Mac, but a Mac has no touch screen)
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const iosTip = $('ios-tip');
