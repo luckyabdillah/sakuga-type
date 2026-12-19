@@ -6,8 +6,8 @@ One codebase, three targets:
 
 | Target | Where it works | Status |
 |---|---|---|
-| Chrome (Manifest V3) | `<input>`, `<textarea>`, `contenteditable`, shadow DOM, iframes | working, not published yet |
-| Firefox | same as Chrome | working, not published yet |
+| Chrome (Manifest V3) | `<input>`, `<textarea>`, `contenteditable`, shadow DOM, iframes | **published**: [Chrome Web Store](https://chromewebstore.google.com/detail/ojgdlkhmehknldamoemjgmanmdmnjpfh) |
+| Firefox | same as Chrome | **published**: [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/sakuga-type/) |
 | VS Code | the code editor | **published**: [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type) |
 
 Effects are thrown *up and away* from the line you are typing, so what you just wrote stays readable. They are skipped in password fields and when your system asks for reduced motion. Nothing you type is stored or sent anywhere.
@@ -147,7 +147,7 @@ You can run `npm run release` locally to inspect the files in `release/` first (
 - Share the "recipes" (when each effect fires) between browsers and VS Code. Today they are written twice.
 - Automated tests for caret positioning.
 - More effects from sakuga-vfx. Slashes, rings and speed lines are left out on purpose for now: they are too big for typing.
-- Publishing: VS Code Marketplace is done. Still to do: Firefox Add-ons, Chrome Web Store and Open VSX.
+- Publishing: Chrome Web Store, Firefox Add-ons and VS Code Marketplace are done. Still to do: Open VSX.
 
 ## Privacy
 
