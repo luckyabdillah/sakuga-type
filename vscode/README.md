@@ -19,7 +19,7 @@ Effects are skipped when `workbench.reduceMotion` is `on`. Nothing you type is s
 ## Notes
 
 - Effects are small animated images attached to the caret position. VS Code does not let extensions draw over the editor, so this is as close as the extension API allows. Wrapped lines, very large fonts, or unusual themes can shift them a little.
-- Pastes, formatting, undo/redo and multi-cursor edits do not trigger effects.
+- Paste and cut get their own effect. Formatting, undo/redo and multi-cursor edits do not trigger effects.
 
 ## Credits
 
