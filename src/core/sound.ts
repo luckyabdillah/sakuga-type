@@ -10,6 +10,7 @@ export type SoundName =
   | 'dododo'
   | 'bashi'
   | 'shu'
+  | 'shing'
   | 'kyu'
   | 'kachi'
   | 'pon'
@@ -18,7 +19,7 @@ export type SoundName =
   | 'katakata';
 
 export const SOUND_NAMES: readonly SoundName[] = [
-  'don', 'doon', 'dododo', 'bashi', 'shu', 'kyu', 'kachi', 'pon', 'zuza', 'gogo', 'katakata', 'tick',
+  'don', 'doon', 'dododo', 'bashi', 'shu', 'shing', 'kyu', 'kachi', 'pon', 'zuza', 'gogo', 'katakata', 'tick',
 ];
 
 export const isSoundName = (v: unknown): v is SoundName => SOUND_NAMES.includes(v as SoundName);
@@ -225,6 +226,17 @@ const VOICES: Record<SoundName, (v: Voice, t: number) => void> = {
     const len = 0.2;
     const f = v.hiss(t, len, 'bandpass', 700, 1.6, v.env(t, 2.2, 0.05, len - 0.05));
     f.frequency.exponentialRampToValueAtTime(5200, t + len);
+  },
+
+  /** シャキン: a blade. A fast rising swipe, then steel ringing: high partials that are not in tune with each other */
+  shing(v, t) {
+    const f = v.hiss(t, 0.14, 'bandpass', 1800, 2.5, v.env(t, 1.1, 0.06, 0.07));
+    f.frequency.exponentialRampToValueAtTime(9000, t + 0.1);
+    const hit = t + 0.06;
+    v.hiss(hit, 0.05, 'highpass', 6000, 0.7, v.env(hit, 0.4, 0.001, 0.04));
+    for (const [freq, peak, decay] of [[2350, 0.15, 0.55], [3520, 0.12, 0.48], [5270, 0.08, 0.36], [7040, 0.05, 0.25]] as const) {
+      v.tone(hit, 'sine', freq * 0.94, freq, 0.05, v.env(hit, peak, 0.004, decay), decay + 0.05);
+    }
   },
 
   /** キュッ: a skid squeak, a bright tone that bends down with a wobble */
