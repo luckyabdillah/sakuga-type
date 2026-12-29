@@ -5,6 +5,7 @@ import { createFx, setTheme } from '../core/fx';
 import { sakugaRecipes, type RecipeOptions } from '../core/presets';
 import { Sound } from '../core/sound';
 import { attach } from './attach';
+import { attachGoogleDocs, isGoogleDocsInputFrame } from './google-docs';
 import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type Settings } from './settings';
 
 (() => {
@@ -15,6 +16,9 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
 
   // The Sakuga Type website runs the very same effects itself (its demo). Stay out of its way to avoid doubled effects.
   if (document.querySelector('meta[name="sakuga-type-site"]')) return;
+
+  // Typing in Google Docs and Slides is handled from the page around this frame.
+  if (isGoogleDocsInputFrame()) return;
 
   const engine = new Engine();
   // Sound needs a key press first (browser autoplay rules); recipes only run on typing, so that always holds.
@@ -44,4 +48,5 @@ import { DEFAULTS, isActive, loadSettings, onSettingsChanged, settingsHost, type
   onSettingsChanged(apply);
 
   attach(engine, recipes);
+  if (location.hostname === 'docs.google.com') attachGoogleDocs(engine, recipes);
 })();

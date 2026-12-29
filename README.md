@@ -6,7 +6,7 @@ One codebase, three targets:
 
 | Target | Where it works | Status |
 |---|---|---|
-| Chrome (Manifest V3) | `<input>`, `<textarea>`, `contenteditable`, shadow DOM, iframes | **published**: [Chrome Web Store](https://chromewebstore.google.com/detail/ojgdlkhmehknldamoemjgmanmdmnjpfh) |
+| Chrome (Manifest V3) | `<input>`, `<textarea>`, `contenteditable`, shadow DOM, iframes, Google Docs and Slides | **published**: [Chrome Web Store](https://chromewebstore.google.com/detail/ojgdlkhmehknldamoemjgmanmdmnjpfh) |
 | Firefox | same as Chrome | **published**: [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/sakuga-type/) |
 | VS Code | the code editor | **published**: [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=luckyabdillah.sakuga-type) |
 
@@ -21,6 +21,7 @@ Sakuga Type is an independent project. It is **not affiliated with or endorsed b
 ## How it works
 
 - **Browsers.** A content script listens for `input` events on the whole page and draws on one shared, `pointer-events: none` canvas that exists only while an effect is playing. The caret position comes from a mirror element for `<input>`/`<textarea>` (measured one frame after the key, so scrolled textareas are right) and from the `Selection` range for `contenteditable`.
+- **Google Docs and Slides.** They draw their own text and send typing to a hidden iframe, so no `input` event ever reaches a normal field. `src/web/google-docs.ts` listens to that iframe and reads the position of the caret the page draws. It relies on Google's internal class names, which are not an official API: if they change, effects there stop until this file is updated.
 - **VS Code.** Extensions cannot draw over the editor, but they can attach an image to the caret through the Decorations API (`after.contentIconPath`). So VS Code runs the *same* effect and recipe code as the browser, against a recording stand-in for the canvas (`src/vscode/canvas-svg.ts`) that writes each frame as SVG instead of pixels. One keystroke becomes one animated SVG (30 frames a second, each shown by a CSS animation), cropped to what was drawn and placed where the browser would have drawn it. A bit of CSS passed through `textDecoration` (`position: absolute`) keeps it out of the text flow. This trick is widely used but is not an official API, so it may need adjusting for future VS Code versions. Near the top of the editor, where there is no room above, words drop below the line, as in the browser.
 
 ## Project layout
@@ -105,6 +106,7 @@ There are no automated behavior tests yet; this is the honest state. What exists
 - `npm test` type-checks and builds all targets. It catches broken types and bundling, **not** misplaced effects.
 - `test/fixtures.html` is the manual test page: text, email, password (must *not* animate), a wrapping/scrolling textarea, `contenteditable`, a scrolled container, shadow DOM, three kinds of iframe (srcdoc, file, about:blank), and disabled/readonly inputs (must *not* animate). The page loads no script of its own, so every effect you see comes from the installed extension.
 - In VS Code, type in a file: near the top of the file (effects should fall down, not be clipped), mid-file, at end of line, with a long line, and with different `editor.fontSize` / `editor.lineHeight`.
+- In Google Docs and Slides, type, delete, press Enter, cut and paste in a blank file. Arrow keys, shortcuts and Viewing mode must *not* animate.
 
 A good change is checked by hand on **Chrome, Firefox and VS Code** when it touches shared code (`src/core`). Automated tests, such as Playwright for caret positioning, are welcome contributions.
 
