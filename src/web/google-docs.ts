@@ -1,9 +1,12 @@
 // Google Docs and Slides are not text fields: the text is drawn by the page itself, and typing goes to a hidden iframe
 // far off screen. The usual listener (attach.ts) sees nothing there, because the page handles every key itself and
 // cancels it, so no `input` event follows. Here we listen to that iframe from the page around it, and read the caret
-// from the element the page draws as its caret. (Sheets edits cells in a normal contenteditable: attach.ts covers it.)
+// from the element the page draws as its caret.
 //
-// None of this is a public API: if Google renames these classes, effects in Docs and Slides stop, nothing else breaks.
+// Sheets edits cells in a normal contenteditable, which attach.ts covers. Only cutting and pasting whole cells is
+// handled here: no text field is open then, so the effect goes to the selected cell.
+//
+// None of this is a public API: if Google renames these classes, the effects handled here stop, nothing else breaks.
 
 import type { Engine } from '../core/engine';
 import type { Caret, KeyKind, Recipes } from '../core/presets';
@@ -37,7 +40,35 @@ function shownCaret(): Caret | null {
   return null;
 }
 
+/** Sheets: the selected cell, or null when there is none or its text is being edited (attach.ts handles that). */
+function selectedCell(e: Event): Caret | null {
+  const editor = (e.target as Element | null)?.closest?.('#waffle-rich-text-editor');
+  if (!editor || editor.getBoundingClientRect().bottom > 0) return null; // parked far above the page until it is used
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const side of document.querySelectorAll('.active-cell-border')) {
+    const r = side.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    left = Math.min(left, r.left);
+    right = Math.max(right, r.right);
+    top = Math.min(top, r.top);
+    bottom = Math.max(bottom, r.bottom);
+  }
+  return left < right ? { x: (left + right) / 2, top, bottom } : null;
+}
+
 export function attachGoogleDocs(engine: Engine, recipes: Recipes): void {
+  for (const kind of ['cut', 'paste'] as const) {
+    document.addEventListener(
+      kind,
+      (e) => {
+        if (!engine.enabled || !e.isTrusted) return;
+        const c = selectedCell(e);
+        if (c) recipes.keystroke(c, kind);
+      },
+      true,
+    );
+  }
+
   /** Play once the page has moved its caret. An edit always turns the caret on, so a hidden one means nothing was typed. */
   const play = (kind: KeyKind) => {
     const before = shownCaret();
